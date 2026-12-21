@@ -5,6 +5,7 @@ import { z } from "zod";
 import { formatDate } from "@/components/account/format-date";
 import { formatPriceCents } from "@/components/account/format-money";
 import { OrderStatusBadge } from "@/components/account/order-status-badge";
+import { CancelReservationButton } from "@/components/buyer/cancel-reservation-button";
 import { requireRole } from "@/lib/auth/session";
 import {
   getBuyerOrders,
@@ -89,6 +90,7 @@ export default async function OrdersPage({
                   <th scope="col" className="px-4 py-3 font-medium">Date</th>
                   <th scope="col" className="px-4 py-3 font-medium">Items</th>
                   <th scope="col" className="px-4 py-3 text-right font-medium">Total</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -110,6 +112,11 @@ export default async function OrdersPage({
                       {order._count.items} {order._count.items === 1 ? "item" : "items"}
                     </td>
                     <td className="px-4 py-4 text-right font-medium">{formatPriceCents(order.totalCents)}</td>
+                    <td className="px-4 py-4">
+                      {order.status === OrderStatus.RESERVED
+                        ? <CancelReservationButton orderId={order.id} />
+                        : <span aria-label="No available actions">—</span>}
+                    </td>
                   </tr>
                 ))}
               </tbody>

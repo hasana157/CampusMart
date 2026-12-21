@@ -87,12 +87,19 @@ export async function getBuyerOrderById(userId: string, orderId: string) {
       items: {
         select: {
           id: true,
+          productId: true,
           quantity: true,
           unitPriceCents: true,
           product: {
             select: {
+              id: true,
               title: true,
               vendor: { select: { name: true } },
+              reviews: {
+                where: { userId },
+                take: 1,
+                select: { rating: true, body: true, createdAt: true },
+              },
             },
           },
         },

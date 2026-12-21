@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { WishlistButton } from "@/components/buyer/wishlist-button";
 import { formatPriceCents } from "@/components/account/format-money";
 import { requireRole } from "@/lib/auth/session";
 import { getBuyerWishlist } from "@/lib/queries/buyer";
@@ -47,6 +48,9 @@ export default async function BuyerWishlistPage() {
                   >
                     {product.stock > 0 ? `In stock (${product.stock})` : "Out of stock"}
                   </Badge>
+                </CardContent>
+                <CardContent className="pt-0">
+                  <WishlistButton productId={product.id} initialWishlisted />
                 </CardContent>
               </Card>
             </li>

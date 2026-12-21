@@ -5,6 +5,8 @@ import { z } from "zod";
 import { formatDate } from "@/components/account/format-date";
 import { formatPriceCents } from "@/components/account/format-money";
 import { OrderStatusBadge } from "@/components/account/order-status-badge";
+import { CancelReservationButton } from "@/components/buyer/cancel-reservation-button";
+import { ReviewForm } from "@/components/buyer/review-form";
 import { requireRole } from "@/lib/auth/session";
 import { getBuyerOrderById } from "@/lib/queries/buyer";
 
@@ -24,6 +26,10 @@ export default async function BuyerOrderPage({
 
   const order = await getBuyerOrderById(user.id, parsedParams.data);
   if (!order) notFound();
+  const distinctItems = order.items.filter(
+    (item, index, items) =>
+      items.findIndex((candidate) => candidate.productId === item.productId) === index,
+  );
 
   return (
     <section className="space-y-6">
@@ -50,6 +56,8 @@ export default async function BuyerOrderPage({
           <dd className="mt-1 font-medium"><OrderStatusBadge status={order.status} /></dd>
         </div>
       </dl>
+
+      {order.status === "RESERVED" && <CancelReservationButton orderId={order.id} />}
 
       <div className="overflow-x-auto rounded-xl border bg-background">
         <table className="w-full min-w-[44rem] text-left text-sm">
@@ -84,6 +92,37 @@ export default async function BuyerOrderPage({
           </tfoot>
         </table>
       </div>
+
+      {order.status === "COMPLETED" && (
+        <section aria-labelledby="order-reviews-heading" className="space-y-4">
+          <h2 id="order-reviews-heading" className="text-xl font-semibold">Product reviews</h2>
+          <ul className="space-y-4">
+            {distinctItems.map((item) => {
+              const review = item.product.reviews[0];
+              return (
+                <li key={item.id} className="space-y-3 rounded-xl border bg-background p-4">
+                  <h3 className="font-medium">{item.product.title}</h3>
+                  {review ? (
+                    <div className="space-y-1">
+                      <p className="text-sm font-medium">Your rating: {review.rating} out of 5</p>
+                      {review.body ? (
+                        <p className="whitespace-pre-wrap text-sm text-muted-foreground">{review.body}</p>
+                      ) : (
+                        <p className="text-sm text-muted-foreground">No written comment.</p>
+                      )}
+                      <time dateTime={review.createdAt.toISOString()} className="text-xs text-muted-foreground">
+                        Submitted {formatDate(review.createdAt)}
+                      </time>
+                    </div>
+                  ) : (
+                    <ReviewForm productId={item.productId} />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
     </section>
   );
 }
