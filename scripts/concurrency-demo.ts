@@ -94,7 +94,7 @@ async function runConcurrencyDemo(): Promise<void> {
       });
       if (orders.length > 0) {
         await prisma.orderItem.deleteMany({
-          where: { orderId: { in: orders.map((order) => order.id) } },
+          where: { orderId: { in: orders.map((order: { id: string }) => order.id) } },
         });
         await prisma.order.deleteMany({
           where: { id: { in: orders.map((order) => order.id) } },
