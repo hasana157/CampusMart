@@ -1,8 +1,6 @@
+import { prisma } from "@/lib/db";
 export default function AdminVendorsPage() {
-  return (
-    <section>
-      <h1>Admin vendors route</h1>
-      <p>TODO: implement vendor administration.</p>
-    </section>
-  );
+  return <VendorModeration />;
 }
+async function VendorModeration() { const rows = await prisma.vendor.findMany({ orderBy: { name: "asc" }, include: { owner: { select: { email: true } } } }); return <section className="space-y-4"><h1 className="text-3xl font-bold">Vendor moderation</h1>{rows.map((v) => <article className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4" key={v.id}><div><h2 className="font-semibold">{v.name}</h2><p className="text-sm text-muted-foreground">{v.owner.email} · {v.status}</p></div><form action={moderateVendor}><input type="hidden" name="id" value={v.id}/><select className="rounded border p-2" name="status" defaultValue={v.status}><option>PENDING</option><option>APPROVED</option><option>SUSPENDED</option></select><button className="ml-2 rounded bg-primary px-3 py-2 text-primary-foreground">Save</button></form></article>)}</section>; }
+async function moderateVendor(formData: FormData) { "use server"; const { requireRole } = await import("@/lib/auth/session"); const { revalidatePath, revalidateTag } = await import("next/cache"); await requireRole("ADMIN"); const id = String(formData.get("id")); const status = String(formData.get("status")); if (!["PENDING", "APPROVED", "SUSPENDED"].includes(status)) return; const { prisma } = await import("@/lib/db"); const v = await prisma.vendor.update({ where: { id }, data: { status: status as "PENDING" | "APPROVED" | "SUSPENDED" }, select: { slug: true } }); revalidateTag("products", "max"); revalidateTag(`vendor:${v.slug}`, "max"); revalidatePath("/admin/vendors"); }

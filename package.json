@@ -13,6 +13,9 @@
     "db:migrate": "prisma migrate dev",
     "db:generate": "prisma generate",
     "db:seed": "tsx prisma/seed.ts",
+    "db:verify-seed": "tsx scripts/verify-seed.ts",
+    "db:reset": "tsx scripts/db-reset.ts",
+    "performance:check": "tsx scripts/performance-check.ts",
     "db:studio": "prisma studio",
     "analyze": "ANALYZE=true next build"
   },

@@ -1,14 +1,16 @@
-import { Vendor, VendorStatus } from "@prisma/client";
+import { ProductStatus, VendorStatus } from "@prisma/client";
+import { unstable_cache } from "next/cache";
+import { prisma } from "@/lib/db";
+import { products, vendor } from "@/lib/cache-tags";
 
-const mockVendor: Vendor = {
-  id: "mock-vendor",
-  ownerId: "mock-owner",
-  slug: "mock-vendor",
-  name: "Mock vendor",
-  description: "Mock vendor data for contract development.",
-  status: VendorStatus.PENDING,
-};
+export function getVendors() {
+  return unstable_cache(() => prisma.vendor.findMany({ where: { status: VendorStatus.APPROVED }, orderBy: { name: "asc" } }), ["approved-vendors"], { revalidate: 300, tags: [products] })();
+}
 
-export async function getVendorBySlug(slug: string): Promise<Vendor | null> {
-  return slug === mockVendor.slug ? mockVendor : null;
+export async function getVendorBySlug(slug: string) {
+  return unstable_cache(() => prisma.vendor.findFirst({
+    where: { slug, status: VendorStatus.APPROVED },
+    include: { products: { where: { status: ProductStatus.PUBLISHED }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 24,
+      include: { category: true, images: { orderBy: { position: "asc" }, take: 1 }, _count: { select: { reviews: true } } } } },
+  }), [`vendor-storefront-${slug}`], { revalidate: 300, tags: [products, vendor(slug)] })();
 }

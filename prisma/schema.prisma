@@ -89,6 +89,9 @@ model Product {
 
   @@index([vendorId])
   @@index([categoryId])
+  @@index([status, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([status, categoryId])
+  @@index([status, vendorId])
 }
 
 model ProductImage {
@@ -111,6 +114,7 @@ model Order {
   items      OrderItem[]
 
   @@index([buyerId])
+  @@index([buyerId, createdAt(sort: Desc)])
 }
 
 model OrderItem {
