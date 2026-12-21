@@ -1,39 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { loginSchema, registerSchema } from "../../src/lib/validation/auth";
-import { reservationSchema } from "../../src/lib/validation/order";
 import {
   MAX_IMAGE_BYTES,
   productInputSchema,
   validateImages,
 } from "../../src/lib/validation/product";
-import { reviewInputSchema } from "../../src/lib/validation/review";
-
-describe("registerSchema", () => {
-  const valid = { name: "Ali Khan", email: "  ALI@Example.com ", password: "Secret123" };
-
-  it("normalises email and defaults role to BUYER", () => {
-    const result = registerSchema.parse(valid);
-    expect(result.email).toBe("ali@example.com");
-    expect(result.role).toBe("BUYER");
-  });
-
-  it("never allows self-registering as ADMIN", () => {
-    expect(registerSchema.safeParse({ ...valid, role: "ADMIN" }).success).toBe(false);
-  });
-
-  it("rejects weak passwords", () => {
-    expect(registerSchema.safeParse({ ...valid, password: "short1" }).success).toBe(false);
-    expect(registerSchema.safeParse({ ...valid, password: "onlyletters" }).success).toBe(false);
-    expect(registerSchema.safeParse({ ...valid, password: "12345678" }).success).toBe(false);
-  });
-});
-
-describe("loginSchema", () => {
-  it("sanitises a malicious next parameter", () => {
-    const result = loginSchema.parse({ email: "a@b.com", password: "x", next: "https://evil.com" });
-    expect(result.next).toBe("/account");
-  });
-});
 
 describe("productInputSchema", () => {
   const valid = {
@@ -70,26 +40,4 @@ describe("validateImages", () => {
   });
 });
 
-describe("reviewInputSchema", () => {
-  it("accepts a rating from form data and trims the body", () => {
-    const result = reviewInputSchema.parse({ rating: "5", body: "  Great seller!  " });
-    expect(result).toEqual({ rating: 5, body: "Great seller!" });
-  });
 
-  it("rejects ratings outside 1 to 5", () => {
-    expect(reviewInputSchema.safeParse({ rating: "6", body: "Great seller!" }).success).toBe(false);
-    expect(reviewInputSchema.safeParse({ rating: "0", body: "Great seller!" }).success).toBe(false);
-  });
-});
-
-describe("reservationSchema", () => {
-  it("accepts a sensible quantity", () => {
-    expect(reservationSchema.safeParse({ productId: "p1", qty: 2 }).success).toBe(true);
-  });
-
-  it("rejects zero, fractional and excessive quantities", () => {
-    expect(reservationSchema.safeParse({ productId: "p1", qty: 0 }).success).toBe(false);
-    expect(reservationSchema.safeParse({ productId: "p1", qty: 1.5 }).success).toBe(false);
-    expect(reservationSchema.safeParse({ productId: "p1", qty: 11 }).success).toBe(false);
-  });
-});

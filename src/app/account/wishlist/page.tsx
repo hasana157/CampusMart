@@ -1,8 +1,70 @@
-export default function WishlistPage() {
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { WishlistButton } from "@/components/buyer/wishlist-button";
+import { formatPriceCents } from "@/components/account/format-money";
+import { requireRole } from "@/lib/auth/session";
+import { getBuyerWishlist } from "@/lib/queries/buyer";
+
+export const metadata: Metadata = {
+  title: "Wishlist",
+  robots: { index: false, follow: false },
+};
+
+export default async function BuyerWishlistPage() {
+  const user = await requireRole("BUYER");
+  const wishlist = await getBuyerWishlist(user.id);
+
   return (
-    <section>
-      <h1>Wishlist route</h1>
-      <p>TODO: implement wishlist.</p>
+    <section className="space-y-6">
+      <header className="space-y-2">
+        <h1 className="text-3xl font-bold tracking-tight">Wishlist</h1>
+        <p className="text-muted-foreground">Products you’ve saved for later.</p>
+      </header>
+      <p className="text-sm text-muted-foreground">Manage wishlist items from the product page.</p>
+      {wishlist.length ? (
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {wishlist.map(({ product }) => (
+            <li key={product.id}>
+              <Card className="h-full">
+                <CardHeader>
+                  <CardTitle>
+                    <Link
+                      href={`/products/${encodeURIComponent(product.id)}`}
+                      className="text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      {product.title}
+                    </Link>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="flex items-center justify-between gap-3">
+                  <span className="font-semibold">{formatPriceCents(product.priceCents)}</span>
+                  <Badge
+                    variant="outline"
+                    className={product.stock > 0
+                      ? "border-green-700 text-green-900 dark:text-green-200"
+                      : "border-destructive text-destructive"}
+                  >
+                    {product.stock > 0 ? `In stock (${product.stock})` : "Out of stock"}
+                  </Badge>
+                </CardContent>
+                <CardContent className="pt-0">
+                  <WishlistButton productId={product.id} initialWishlisted />
+                </CardContent>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="rounded-xl border border-dashed bg-background p-6">
+          <p className="font-medium">Your wishlist is empty.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Find products to save for your next visit.</p>
+          <Link href="/products" className="mt-4 inline-block font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            Browse products
+          </Link>
+        </div>
+      )}
     </section>
   );
 }
