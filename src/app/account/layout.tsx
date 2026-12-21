@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AccountMenu } from "@/components/auth/account-menu";
+import { AccountHeaderMenu } from "@/components/account/account-header-menu";
 import { AccountNavigation } from "@/components/account/account-navigation";
 import { requireRole } from "@/lib/auth/session";
 
@@ -24,7 +24,7 @@ export default async function AccountLayout({
         <Link href="/account" className="font-semibold tracking-tight text-primary">
           CampusMart
         </Link>
-        <AccountMenu user={user} />
+        <AccountHeaderMenu user={user} />
       </header>
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 md:flex-row md:gap-8 md:py-8">
         <AccountNavigation />
