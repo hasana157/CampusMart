@@ -188,9 +188,23 @@ export async function signInWithNext(
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
-export async function openBuyerSandbox(page: Page): Promise<void> {
+export async function openBuyerSandbox(
+  page: Page,
+  product: Pick<E2EProduct, "id" | "title">,
+): Promise<void> {
+  const productStateResponse = page.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return (
+      url.pathname === "/api/buyer/product-state" &&
+      url.searchParams.get("productId") === product.id
+    );
+  });
   await page.goto("/account/dev-sandbox");
   await expect(page.getByRole("heading", { name: "Buyer action sandbox" })).toBeVisible();
+  expect((await productStateResponse).ok()).toBe(true);
+  const productCard = page.getByRole("listitem").filter({ hasText: product.title });
+  await expect(productCard).toBeVisible();
+  await expect(productCard.getByRole("region", { name: "Product actions" })).toBeVisible();
 }
 
 async function removeE2EData(scope: CleanupScope): Promise<void> {

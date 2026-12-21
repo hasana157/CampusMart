@@ -24,7 +24,10 @@ test.describe("reservation race", () => {
     try {
       const secondPage = await secondContext.newPage();
       await Promise.all([signIn(page, firstBuyer.email), signIn(secondPage, secondBuyer.email)]);
-      await Promise.all([openBuyerSandbox(page), openBuyerSandbox(secondPage)]);
+      await Promise.all([
+        openBuyerSandbox(page, product),
+        openBuyerSandbox(secondPage, product),
+      ]);
 
       const firstProductCard = page.getByRole("listitem").filter({ hasText: product.title });
       const secondProductCard = secondPage

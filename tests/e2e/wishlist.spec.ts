@@ -21,7 +21,7 @@ test.describe("buyer wishlist", () => {
       stock: 4,
     });
     await signIn(page, buyer.email);
-    await openBuyerSandbox(page);
+    await openBuyerSandbox(page, product);
 
     const productCard = page.getByRole("listitem").filter({ hasText: product.title });
     const addButton = productCard.getByRole("button", { name: "Add to wishlist" });
@@ -33,6 +33,14 @@ test.describe("buyer wishlist", () => {
     await expect(
       productCard.getByRole("button", { name: "Remove from wishlist" }),
     ).toBeEnabled();
+
+    await page.reload();
+    const reloadedProductCard = page.getByRole("listitem").filter({ hasText: product.title });
+    const reloadedWishlistButton = reloadedProductCard.getByRole("button", {
+      name: "Remove from wishlist",
+    });
+    await expect(reloadedWishlistButton).toHaveAttribute("aria-pressed", "true");
+    await expect(reloadedWishlistButton).toBeEnabled();
 
     await page.goto("/account/wishlist");
     await expect(page.getByRole("heading", { name: "Wishlist" })).toBeVisible();
@@ -58,7 +66,7 @@ test.describe("buyer wishlist", () => {
       stock: 2,
     });
     await signIn(page, buyer.email);
-    await openBuyerSandbox(page);
+    await openBuyerSandbox(page, product);
 
     await page.route("**/*", async (route) => {
       const request = route.request();

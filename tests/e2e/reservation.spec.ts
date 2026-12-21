@@ -19,7 +19,7 @@ test.describe("buyer reservations", () => {
       stock: 3,
     });
     await signIn(page, buyer.email);
-    await openBuyerSandbox(page);
+    await openBuyerSandbox(page, product);
 
     const productCard = page.getByRole("listitem").filter({ hasText: product.title });
     await expect(productCard).toBeVisible();
@@ -48,7 +48,7 @@ test.describe("buyer reservations", () => {
       stock: 0,
     });
     await signIn(page, buyer.email);
-    await openBuyerSandbox(page);
+    await openBuyerSandbox(page, product);
 
     const productCard = page.getByRole("listitem").filter({ hasText: product.title });
     await expect(productCard.getByRole("button", { name: "Out of stock" })).toBeDisabled();
@@ -62,7 +62,7 @@ test.describe("buyer reservations", () => {
       stock: 2,
     });
     await signIn(page, buyer.email);
-    await openBuyerSandbox(page);
+    await openBuyerSandbox(page, product);
 
     const productCard = page.getByRole("listitem").filter({ hasText: product.title });
     const quantity = productCard.getByLabel("Quantity");
@@ -96,7 +96,7 @@ test.describe("buyer reservations", () => {
       stock: 1,
     });
     await signIn(page, buyer.email);
-    await openBuyerSandbox(page);
+    await openBuyerSandbox(page, product);
 
     const productCard = page.getByRole("listitem").filter({ hasText: product.title });
     await productCard.getByRole("button", { name: "Reserve" }).click();

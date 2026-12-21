@@ -123,3 +123,32 @@ export async function getBuyerWishlist(userId: string) {
     orderBy: [{ product: { title: "asc" } }],
   });
 }
+
+export async function getBuyerProductState(userId: string, productId: string) {
+  const [wishlistItem, completedOrder, review] = await Promise.all([
+    prisma.wishlistItem.findUnique({
+      where: { userId_productId: { userId, productId } },
+      select: { productId: true },
+    }),
+    prisma.order.findFirst({
+      where: {
+        buyerId: userId,
+        status: OrderStatus.COMPLETED,
+        items: { some: { productId } },
+      },
+      select: { id: true },
+    }),
+    prisma.review.findUnique({
+      where: { productId_userId: { productId, userId } },
+      select: { rating: true, body: true },
+    }),
+  ]);
+
+  return {
+    wishlisted: wishlistItem !== null,
+    canReview: completedOrder !== null && review === null,
+    existingReview: review
+      ? { rating: review.rating, comment: review.body }
+      : null,
+  };
+}

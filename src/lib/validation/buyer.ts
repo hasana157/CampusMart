@@ -3,6 +3,10 @@ import { z } from "zod";
 const productIdSchema = z.string().trim().min(1, "Choose a product.");
 const orderIdSchema = z.string().trim().min(1, "Choose a reservation.");
 
+export const buyerProductStateSchema = z.object({
+  productId: productIdSchema.max(191, "Choose a valid product."),
+});
+
 export const reserveProductSchema = z.object({
   productId: productIdSchema,
   qty: z.number().int().min(1).max(10),

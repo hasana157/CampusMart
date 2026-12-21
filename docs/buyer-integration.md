@@ -15,22 +15,17 @@ These controls do not hide themselves by role. Their server actions enforce acce
 ## Product page example
 
 ```tsx
-import { ReserveForm } from "@/components/buyer/reserve-form";
-import { ReviewForm } from "@/components/buyer/review-form";
-import { WishlistButton } from "@/components/buyer/wishlist-button";
+import { ProductBuyerPanel } from "@/components/buyer/product-buyer-panel";
 
-<ReserveForm productId={product.id} stock={product.stock} />
-<WishlistButton productId={product.id} initialWishlisted={initialWishlisted} />
-{mayReview && <ReviewForm productId={product.id} />}
+<ProductBuyerPanel productId={product.id} stock={product.stock} />
 ```
 
-`product.id` and `product.stock` come from the public product record. `initialWishlisted` and `mayReview` are per-user values; they are not currently supplied by these components or by a static product query. See the static/ISR notes below before wiring them in.
+The panel receives only the public product ID and stock. It loads wishlist and review state itself.
 
 ## Static/ISR compatibility
 
 - **ReserveForm:** It has no session prop and does not read cookies. The session is checked only when `reserveProduct` runs after submission. It can render on a static/ISR product page as-is. The buyer’s order link is returned by the action.
-- **WishlistButton:** It also does not read cookies or fetch session state. Its `initialWishlisted` prop must match the current user, but computing that with `getSession()`/a database query in the product page would make that route request-bound. A static response cannot reliably provide this boolean: hard-coding `false` can show “Add” for an already-saved item, and toggling would remove it. Smallest correct fix: fetch the user’s wishlist state client-side from a no-store personalization endpoint and initialize the button after that response (with a loading state); keep the product route public/static.
-- **ReviewForm:** It only receives `productId`; it does not know the user or review eligibility. `postReview` checks the session and completed-order eligibility on submit. Rendering it unconditionally stays static, but guests, other roles, and ineligible buyers see the form and only learn they cannot submit after trying. Computing `mayReview` or an existing review in the static page would either be stale/shared or make the route dynamic. For correct personalized visibility while keeping ISR, fetch eligibility (and any existing review needed by the page) client-side from a no-store personalization endpoint, then conditionally render the form.
+- **ProductBuyerPanel:** Render `<ProductBuyerPanel productId={product.id} stock={product.stock} />` on the product page. It fetches `/api/buyer/product-state` in the browser with `cache: "no-store"` and an abort signal. That endpoint is dynamic and returns personalized state with `Cache-Control: no-store`; this client-side request does not make the product page dynamic, so the route can stay static/ISR. Wishlist initial state, review eligibility, and an existing review come from that per-request response, not from product-page props or shared ISR data. Failed or invalid responses are treated as signed out. After a successful review, the panel refetches and displays the saved review instead of the form.
 - **CancelReservationButton:** It receives only an order ID and checks session, role, ownership, and active status in the action. It does not force a page dynamic by itself. It belongs on the buyer’s account order views, not a public product page; account pages already use the signed-in buyer’s order data to decide when to show it.
 - **AccountMenu:** This is the public client menu. It fetches `/api/session` in the browser with `cache: "no-store"`; failed/invalid responses are treated as signed out. The API route is dynamic, but the client fetch does not make the page render request-bound. It can remain in the shared header of static/ISR pages; it does not import `getSession()` or `cookies()`.
 
@@ -38,12 +33,12 @@ import { WishlistButton } from "@/components/buyer/wishlist-button";
 
 Tag the product data with `product(productId)` (`product:<id>`) from `@/lib/cache-tags`; tag product-list data with `products`. Reservation revalidates `/account/orders` and `/account`, plus that product tag and `products`. Cancellation revalidates `/account/orders`, the order detail path, `/account`, each affected product tag, and `products`. Review submission revalidates the product tag and `products`. Wishlist toggling revalidates `/account/wishlist` and `/account` only; it does not revalidate product tags.
 
-Reservation, wishlist, and race specs reach the controls through `openBuyerSandbox(page)` in `tests/e2e/helpers/fixtures.ts`; the helper centralizes the sandbox navigation. When the real product page is ready, add a `productId` argument and switch its navigation line to:
+Reservation, wishlist, and race specs reach the controls through `openBuyerSandbox(page, product)` in `tests/e2e/helpers/fixtures.ts`; the helper centralizes the sandbox navigation and confirms the fixture product is present. When the real product page is ready, switch its navigation line to:
 
 ```ts
-await page.goto(`/products/${encodeURIComponent(productId)}`);
+await page.goto(`/products/${encodeURIComponent(product.id)}`);
 ```
 
-Pass each fixture’s product ID to the helper and replace its sandbox-heading assertion with a product-page assertion. Delete `src/app/account/dev-sandbox/` before final merge.
+The specs already pass their fixture product to the helper; replace its sandbox-heading assertion with a product-page assertion. Delete `src/app/account/dev-sandbox/` before final merge.
 
 Known limitations: the login rate limiter is in-memory; reservations do not expire automatically; reviews require a `COMPLETED` order, which the vendor flow must produce.

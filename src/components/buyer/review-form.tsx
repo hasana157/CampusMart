@@ -11,14 +11,22 @@ type ReviewFormState = {
 
 const initialState: ReviewFormState = { success: false };
 
-export function ReviewForm({ productId }: { productId: string }) {
+export function ReviewForm({
+  productId,
+  onSuccess,
+}: {
+  productId: string;
+  onSuccess?: () => void;
+}) {
   const [rating, setRating] = useState("");
   const [state, formAction, pending] = useActionState(
     async (_previousState: ReviewFormState, formData: FormData): Promise<ReviewFormState> => {
       const result = await postReview(productId, formData);
-      return result.ok
-        ? { success: true }
-        : { success: false, error: result.error, fieldErrors: result.fieldErrors };
+      if (result.ok) {
+        onSuccess?.();
+        return { success: true };
+      }
+      return { success: false, error: result.error, fieldErrors: result.fieldErrors };
     },
     initialState,
   );

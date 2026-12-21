@@ -6,6 +6,7 @@ import {
   createPublishedProduct,
   createReservation,
   markOrderCompleted,
+  openBuyerSandbox,
   signIn,
 } from "./helpers/fixtures";
 
@@ -60,6 +61,44 @@ test.describe("buyer reviews", () => {
     });
     await expect(page.getByText("Choose a rating from 1 to 5.", { exact: true })).toBeVisible();
     await expect(reviewForm.getByRole("alert")).toHaveText("Check your review details.");
+  });
+
+  test("hides ineligible reviews and refreshes the panel to show an existing review", async ({
+    page,
+  }) => {
+    const buyer = await createBuyer("review-panel-state");
+    const product = await createPublishedProduct({
+      label: "review-panel-state",
+      stock: 3,
+    });
+    const orderId = await createReservation(buyer.id, product.id);
+
+    await signIn(page, buyer.email);
+    await openBuyerSandbox(page, product);
+    let productCard = page.getByRole("listitem").filter({ hasText: product.title });
+    await expect(productCard.getByRole("region", { name: "Product actions" })).toBeVisible();
+    await expect(productCard.getByRole("button", { name: "Submit review" })).toHaveCount(0);
+
+    await markOrderCompleted(orderId);
+    await page.reload();
+    productCard = page.getByRole("listitem").filter({ hasText: product.title });
+    const reviewForm = productCard.locator("form");
+    await expect(reviewForm).toBeVisible();
+    await reviewForm.getByLabel("5 stars").check();
+    await reviewForm.getByLabel("Comment (optional)").fill("Works well for campus.");
+    await reviewForm.getByRole("button", { name: "Submit review" }).click();
+
+    await expect(productCard.getByText("Your rating: 5 out of 5")).toBeVisible({
+      timeout: 20000,
+    });
+    await expect(productCard.getByText("Works well for campus.", { exact: true })).toBeVisible();
+    await expect(productCard.getByRole("button", { name: "Submit review" })).toHaveCount(0);
+
+    await page.reload();
+    productCard = page.getByRole("listitem").filter({ hasText: product.title });
+    await expect(productCard.getByText("Your rating: 5 out of 5")).toBeVisible();
+    await expect(productCard.getByText("Works well for campus.", { exact: true })).toBeVisible();
+    await expect(productCard.getByRole("button", { name: "Submit review" })).toHaveCount(0);
   });
 
   test("submits a review and friendly-rejects a duplicate", async ({

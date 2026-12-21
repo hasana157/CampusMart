@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatPriceCents } from "@/components/account/format-money";
-import { ReserveForm } from "@/components/buyer/reserve-form";
-import { WishlistButton } from "@/components/buyer/wishlist-button";
+import { ProductBuyerPanel } from "@/components/buyer/product-buyer-panel";
 import { requireRole } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
 
@@ -16,7 +15,7 @@ export default async function BuyerActionSandboxPage() {
   // remove before final merge
   if (process.env.NODE_ENV === "production") notFound();
 
-  const user = await requireRole("BUYER");
+  await requireRole("BUYER");
   const products = await prisma.product.findMany({
     where: { status: "PUBLISHED" },
     select: {
@@ -24,11 +23,6 @@ export default async function BuyerActionSandboxPage() {
       title: true,
       priceCents: true,
       stock: true,
-      wishlist: {
-        where: { userId: user.id },
-        select: { productId: true },
-        take: 1,
-      },
     },
     orderBy: { createdAt: "desc" },
     take: 10,
@@ -55,11 +49,7 @@ export default async function BuyerActionSandboxPage() {
                   <p className="text-sm text-muted-foreground">
                     {product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}
                   </p>
-                  <ReserveForm productId={product.id} stock={product.stock} />
-                  <WishlistButton
-                    productId={product.id}
-                    initialWishlisted={product.wishlist.length > 0}
-                  />
+                  <ProductBuyerPanel productId={product.id} stock={product.stock} />
                 </CardContent>
               </Card>
             </li>
