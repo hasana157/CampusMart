@@ -13,6 +13,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npx prisma generate
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/campusmart
+      - run: npx next typegen
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
