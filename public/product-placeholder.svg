@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" role="img" aria-labelledby="title description">
+  <title id="title">CampusMart product placeholder</title>
+  <desc id="description">A neutral product image placeholder.</desc>
+  <rect width="1200" height="1200" fill="#e5e7eb"/>
+  <path d="M240 360h720v480H240z" fill="#d1d5db"/>
+  <circle cx="420" cy="540" r="72" fill="#9ca3af"/>
+  <path d="m300 780 180-180 120 120 120-120 180 180z" fill="#9ca3af"/>
+</svg>

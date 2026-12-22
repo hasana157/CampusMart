@@ -1,8 +1,5 @@
+import { prisma } from "@/lib/db";
 export default function AdminReportsPage() {
-  return (
-    <section>
-      <h1>Admin reports route</h1>
-      <p>TODO: implement reports.</p>
-    </section>
-  );
+  return <ModerationReports />;
 }
+async function ModerationReports() { const [products, reviews] = await Promise.all([prisma.product.findMany({ where: { status: "DRAFT" }, include: { vendor: { select: { name: true } } }, orderBy: { updatedAt: "desc" }, take: 100 }), prisma.review.findMany({ include: { product: { select: { title: true } }, user: { select: { name: true } } }, orderBy: { createdAt: "desc" }, take: 100 })]); return <section className="space-y-8"><h1 className="text-3xl font-bold">Listing and review reports</h1><section><h2 className="mb-3 text-xl font-semibold">Draft listings</h2>{products.map((p) => <div key={p.id} className="border-b py-3"><b>{p.title}</b> · {p.vendor.name}</div>)}</section><section><h2 className="mb-3 text-xl font-semibold">Recent reviews</h2>{reviews.map((r) => <div key={r.id} className="border-b py-3"><b>{r.product.title}</b> · {r.rating}/5 · {r.user.name}<p>{r.body}</p></div>)}</section></section>; }

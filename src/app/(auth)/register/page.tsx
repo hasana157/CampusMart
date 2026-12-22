@@ -19,7 +19,7 @@ export default async function RegisterPage({
         <h1 className="text-2xl font-bold tracking-tight">Join CampusMart</h1>
         <p className="text-sm text-muted-foreground">Create an account to buy or sell on your campus.</p>
       </header>
-      <RegisterForm nextPath={safeRedirect(requestedDestination)} />
+      <RegisterForm nextPath={safeRedirect(requestedDestination, null) ?? ""} />
     </section>
   );
 }

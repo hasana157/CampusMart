@@ -25,10 +25,19 @@ function normalizeLocalPath(value: string): string | null {
 
 export function safeRedirect(
   destination: string | null | undefined,
-  fallback = "/",
-): string {
+  fallback?: string,
+): string;
+export function safeRedirect(
+  destination: string | null | undefined,
+  fallback: null,
+): string | null;
+export function safeRedirect(
+  destination: string | null | undefined,
+  fallback: string | null = "/",
+): string | null {
   const safeDestination =
     typeof destination === "string" ? normalizeLocalPath(destination) : null;
   if (safeDestination !== null) return safeDestination;
+  if (fallback === null) return null;
   return normalizeLocalPath(fallback) ?? "/";
 }
