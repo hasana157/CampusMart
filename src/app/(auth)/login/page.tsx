@@ -19,7 +19,7 @@ export default async function LoginPage({
         <h1 className="text-2xl font-bold tracking-tight">Welcome back</h1>
         <p className="text-sm text-muted-foreground">Sign in to continue to your campus marketplace.</p>
       </header>
-      <LoginForm nextPath={safeRedirect(requestedDestination)} />
+      <LoginForm nextPath={safeRedirect(requestedDestination, null) ?? ""} />
     </section>
   );
 }

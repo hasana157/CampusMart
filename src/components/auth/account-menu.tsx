@@ -1,21 +1,20 @@
 "use client";
 
+// Public routes fetch session state in the browser so this menu does not make static pages request-bound.
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { logoutAction } from "@/lib/auth/actions";
 import { Button } from "@/components/ui/button";
 
-type AccountUser = {
-  id: string;
-  name: string;
-  role: "BUYER" | "VENDOR" | "ADMIN";
-};
+type AccountRole = "BUYER" | "VENDOR" | "ADMIN";
+type AccountUser = { name: string; role: AccountRole };
+type SignOutAction = () => Promise<void>;
 
 function isAccountUser(value: unknown): value is AccountUser {
-  if (typeof value !== "object" || value === null) return false;
-  if (!("id" in value) || !("name" in value) || !("role" in value)) return false;
+  if (typeof value !== "object" || value === null || !("name" in value) || !("role" in value)) {
+    return false;
+  }
   return (
-    typeof value.id === "string" &&
     typeof value.name === "string" &&
     (value.role === "BUYER" || value.role === "VENDOR" || value.role === "ADMIN")
   );
@@ -26,18 +25,19 @@ function parseUser(value: unknown): AccountUser | null {
   return isAccountUser(value.user) ? value.user : null;
 }
 
-function roleDestination(role: AccountUser["role"]): { href: string; label: string } {
-  if (role === "ADMIN") return { href: "/admin", label: "Admin" };
+function roleDestination(role: AccountRole): { href: string; label: string } {
+  if (role === "ADMIN") return { href: "/admin", label: "Admin dashboard" };
   if (role === "VENDOR") return { href: "/vendor/dashboard", label: "Vendor dashboard" };
-  return { href: "/account", label: "Account" };
+  return { href: "/account", label: "Buyer account" };
 }
 
-export function AccountMenu() {
+export function AccountMenu({ signOutAction }: { signOutAction: SignOutAction }) {
   const [user, setUser] = useState<AccountUser | null>(null);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
+
     async function loadSession() {
       try {
         const response = await fetch("/api/session", {
@@ -45,8 +45,11 @@ export function AccountMenu() {
           credentials: "same-origin",
           signal: controller.signal,
         });
-        if (response.ok) setUser(parseUser(await response.json()));
-        else setUser(null);
+        if (!response.ok) {
+          setUser(null);
+          return;
+        }
+        setUser(parseUser(await response.json()));
       } catch {
         if (!controller.signal.aborted) setUser(null);
       } finally {
@@ -77,13 +80,15 @@ export function AccountMenu() {
 
   const destination = roleDestination(user.role);
   return (
-    <nav aria-label="Account" className="flex flex-wrap items-center gap-3">
+    <nav aria-label="Account" className="flex flex-wrap items-center justify-end gap-3">
       <span className="text-sm font-medium">{user.name}</span>
       <Link href={destination.href} className="text-sm font-medium text-primary hover:underline">
         {destination.label}
       </Link>
-      <form action={logoutAction}>
-        <Button type="submit" variant="outline" size="sm">Sign out</Button>
+      <form action={signOutAction}>
+        <Button type="submit" variant="outline" size="sm">
+          Sign out
+        </Button>
       </form>
     </nav>
   );
