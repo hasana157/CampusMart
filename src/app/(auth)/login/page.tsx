@@ -13,7 +13,7 @@ export default async function LoginPage({
   return (
     <section className="space-y-6">
       <header className="space-y-2 text-center">
-        <Link href="/" className="text-sm font-semibold text-primary hover:underline">
+        <Link href="/" className="text-sm font-semibold text-foreground hover:underline">
           CampusMart
         </Link>
         <h1 className="text-2xl font-bold tracking-tight">Welcome back</h1>

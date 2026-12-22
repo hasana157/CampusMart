@@ -1,12 +1,57 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import type { Metadata } from "next";
+import { ProductCard } from "@/components/shop/product-card";
 import { getVendorBySlug, getVendors } from "@/lib/queries/vendors";
-import { formatPrice } from "@/lib/money";
 import { pageMetadata } from "@/lib/seo";
-export const revalidate=300;
+
+export const revalidate = 300;
+
 export async function generateStaticParams() {
   const vendors = await getVendors();
   return vendors.slice(0, 20).map(({ slug }) => ({ slug }));
 }
-export async function generateMetadata({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const v=await getVendorBySlug(slug);return v?pageMetadata(`${v.name} | CampusMart`,v.description,`/vendors/${v.slug}`):{};}
-export default async function VendorPage({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const v=await getVendorBySlug(slug);if(!v)notFound();return <main className="space-y-6"><header><h1 className="text-3xl font-bold">{v.name}</h1><p className="mt-2 text-muted-foreground">{v.description}</p></header>{v.products.length?<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{v.products.map((p)=><Link key={p.id} href={`/products/${p.id}`} className="rounded-xl border p-4"><h2 className="font-semibold">{p.title}</h2><p>{formatPrice(p.priceCents)}</p><p className="text-sm text-muted-foreground">{p.stock} in stock</p></Link>)}</div>:<p>This vendor has no published listings yet.</p>}</main>;}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const vendor = await getVendorBySlug(slug);
+  return vendor
+    ? pageMetadata(`${vendor.name} | CampusMart`, vendor.description, `/vendors/${vendor.slug}`)
+    : {};
+}
+
+export default async function VendorPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const vendor = await getVendorBySlug(slug);
+  if (!vendor) notFound();
+
+  return (
+    <main className="page-shell space-y-8 py-8">
+      <header className="space-y-2">
+        <h1 className="font-heading text-4xl font-medium">{vendor.name}</h1>
+        <p className="max-w-3xl text-muted-foreground">{vendor.description}</p>
+      </header>
+      {vendor.products.length ? (
+        <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 lg:grid-cols-4">
+          {vendor.products.map((product, index) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              vendorName={vendor.name}
+              isAboveFold={index === 0}
+            />
+          ))}
+        </div>
+      ) : (
+        <p className="rounded-[14px] bg-card p-5">This vendor has no published listings yet.</p>
+      )}
+    </main>
+  );
+}

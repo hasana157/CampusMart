@@ -41,6 +41,7 @@ test.describe("buyer account pages", () => {
     await expect(page.getByRole("navigation", { name: "Account", exact: true })).toContainText(
       "Account Flow Buyer",
     );
+    await expect(page.getByRole("button", { name: "Sign out", exact: true })).toHaveCount(1);
     await expect(
       page.getByRole("navigation", { name: "Account", exact: true }).getByRole("link", {
         name: "Buyer account",

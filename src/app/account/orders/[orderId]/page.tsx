@@ -33,7 +33,7 @@ export default async function BuyerOrderPage({
 
   return (
     <section className="space-y-6">
-      <Link href="/account/orders" className="text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+      <Link href="/account/orders" className="text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
         Back to my orders
       </Link>
       <header className="flex flex-wrap items-start justify-between gap-4">
@@ -44,7 +44,7 @@ export default async function BuyerOrderPage({
         <OrderStatusBadge status={order.status} />
       </header>
 
-      <dl className="grid gap-4 rounded-xl border bg-background p-4 sm:grid-cols-2">
+      <dl className="grid gap-4 rounded-[14px] bg-card p-5 sm:grid-cols-2">
         <div>
           <dt className="text-sm text-muted-foreground">Order date</dt>
           <dd className="mt-1 font-medium">
@@ -59,7 +59,7 @@ export default async function BuyerOrderPage({
 
       {order.status === "RESERVED" && <CancelReservationButton orderId={order.id} />}
 
-      <div className="overflow-x-auto rounded-xl border bg-background">
+      <div className="overflow-x-auto rounded-[14px] bg-card">
         <table className="w-full min-w-[44rem] text-left text-sm">
           <caption className="sr-only">Items in order {order.id}</caption>
           <thead className="border-b bg-muted/50 text-muted-foreground">
@@ -100,7 +100,7 @@ export default async function BuyerOrderPage({
             {distinctItems.map((item) => {
               const review = item.product.reviews[0];
               return (
-                <li key={item.id} className="space-y-3 rounded-xl border bg-background p-4">
+                <li key={item.id} className="space-y-3 rounded-[14px] bg-card p-5">
                   <h3 className="font-medium">{item.product.title}</h3>
                   {review ? (
                     <div className="space-y-1">

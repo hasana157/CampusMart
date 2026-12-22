@@ -3,6 +3,7 @@
 // Public routes fetch session state in the browser so this menu does not make static pages request-bound.
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 
@@ -32,6 +33,7 @@ function roleDestination(role: AccountRole): { href: string; label: string } {
 }
 
 export function AccountMenu({ signOutAction }: { signOutAction: SignOutAction }) {
+  const pathname = usePathname();
   const [user, setUser] = useState<AccountUser | null>(null);
   const [loaded, setLoaded] = useState(false);
 
@@ -59,7 +61,7 @@ export function AccountMenu({ signOutAction }: { signOutAction: SignOutAction })
 
     void loadSession();
     return () => controller.abort();
-  }, []);
+  }, [pathname]);
 
   if (!loaded) {
     return <span aria-live="polite" className="text-sm text-muted-foreground">Loading account…</span>;
@@ -67,26 +69,33 @@ export function AccountMenu({ signOutAction }: { signOutAction: SignOutAction })
 
   if (!user) {
     return (
-      <nav aria-label="Account" className="flex items-center gap-3">
-        <Link href="/login" className="text-sm font-medium hover:underline">
+      <nav aria-label="Account" className="flex items-center gap-2 sm:gap-3">
+        <Link href="/login" className="whitespace-nowrap text-sm font-medium hover:underline">
           Sign in
         </Link>
-        <Button type="button" size="sm" render={<Link href="/register" />}>
-          Join CampusMart
-        </Button>
+        <Link
+          href="/register"
+          className="inline-flex min-h-9 items-center whitespace-nowrap rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+        >
+          Sign up
+        </Link>
       </nav>
     );
   }
 
   const destination = roleDestination(user.role);
   return (
-    <nav aria-label="Account" className="flex flex-wrap items-center justify-end gap-3">
-      <span className="text-sm font-medium">{user.name}</span>
-      <Link href={destination.href} className="text-sm font-medium text-primary hover:underline">
-        {destination.label}
+    <nav aria-label="Account" className="flex items-center justify-end gap-2 sm:gap-3">
+      <span className="hidden text-sm font-medium sm:inline">{user.name}</span>
+      <Link
+        href={destination.href}
+        aria-label={destination.label}
+        className="whitespace-nowrap text-sm font-medium text-foreground hover:underline"
+      >
+        Account
       </Link>
       <form action={signOutAction}>
-        <Button type="submit" variant="outline" size="sm">
+        <Button type="submit" variant="outline" size="sm" className="px-2.5 sm:px-3">
           Sign out
         </Button>
       </form>
