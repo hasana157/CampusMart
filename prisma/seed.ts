@@ -278,7 +278,7 @@ async function main() {
       images.push({
         id: `${id}_img${p}`,
         productId: id,
-        url: `https://uploads.example.com/seed/${id}-${p}.jpg`,
+        url: "/product-placeholder.svg",
         position: p,
       });
     }
