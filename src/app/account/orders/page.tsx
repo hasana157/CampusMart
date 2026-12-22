@@ -6,6 +6,7 @@ import { formatDate } from "@/components/account/format-date";
 import { formatPriceCents } from "@/components/account/format-money";
 import { OrderStatusBadge } from "@/components/account/order-status-badge";
 import { CancelReservationButton } from "@/components/buyer/cancel-reservation-button";
+import { ProductImage } from "@/components/shop/product-image";
 import { requireRole } from "@/lib/auth/session";
 import {
   getBuyerOrders,
@@ -104,7 +105,7 @@ export default async function OrdersPage({
                         {order.id}
                       </Link>
                     </th>
-                    <td className="px-4 py-4"><OrderStatusBadge status={order.status} /></td>
+                    <td className="px-4 py-4"><div className="flex items-center gap-3"><div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-[#f7f7fb]">{order.items[0] && <ProductImage imageUrl={order.items[0].product.images[0]?.url} categoryPath={order.items[0].product.category.path} alt={order.items[0].product.title} sizes="56px" />}</div><OrderStatusBadge status={order.status} /></div></td>
                     <td className="px-4 py-4">
                       <time dateTime={order.createdAt.toISOString()}>{formatDate(order.createdAt)}</time>
                     </td>

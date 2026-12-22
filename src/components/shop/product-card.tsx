@@ -23,9 +23,9 @@ export function ProductCard({
   return (
     <Link
       href={`/products/${product.id}`}
-      className="group min-w-0 space-y-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group min-w-0 space-y-3 rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <div className="relative aspect-square overflow-hidden bg-muted">
+      <div className="product-media relative aspect-square overflow-hidden rounded-[10px] border border-border bg-[#f7f7fb]">
         <ProductImage
           imageUrl={product.images[0]?.url}
           categoryPath={product.category.path}
@@ -36,7 +36,7 @@ export function ProductCard({
       </div>
       <div className="space-y-1">
         <h2 className="line-clamp-2 font-medium leading-snug group-hover:underline">
-          {product.title}
+          {product.title.replace(/\s*#\d+\s*$/, "")}
         </h2>
         {(product.vendor?.name ?? vendorName) && (
           <p className="text-sm text-muted-foreground">{product.vendor?.name ?? vendorName}</p>

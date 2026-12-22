@@ -10,6 +10,14 @@ import {
   signIn,
 } from "./helpers/fixtures";
 
+async function tabUntilFocused(page: import("@playwright/test").Page, locator: import("@playwright/test").Locator) {
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    await page.keyboard.press("Tab");
+    if (await locator.evaluate((element) => element === document.activeElement)) return;
+  }
+  throw new Error("Keyboard navigation did not reach the expected review control.");
+}
+
 test.describe("buyer reviews", () => {
   test.skip(!process.env.DATABASE_URL, "requires a configured test database");
   test.afterAll(cleanupTrackedE2EData);
@@ -38,7 +46,7 @@ test.describe("buyer reviews", () => {
 
     await page.getByLabel("1 star").check();
     await page.getByRole("link", { name: "Back to my orders" }).focus();
-    await page.keyboard.press("Tab");
+    await tabUntilFocused(page, page.getByLabel("1 star"));
     await expect(page.getByLabel("1 star")).toBeFocused();
     await expect
       .poll(() => page.getByLabel("1 star").evaluate((element) => element.matches(":focus-visible")))

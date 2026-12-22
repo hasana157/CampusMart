@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { WishlistButton } from "@/components/buyer/wishlist-button";
+import { ProductImage } from "@/components/shop/product-image";
 import { formatPriceCents } from "@/components/account/format-money";
 import { requireRole } from "@/lib/auth/session";
 import { getBuyerWishlist } from "@/lib/queries/buyer";
@@ -24,17 +25,18 @@ export default async function BuyerWishlistPage() {
       </header>
       <p className="text-sm text-muted-foreground">Remove saved products here whenever you’re done with them.</p>
       {wishlist.length ? (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-4 lg:grid-cols-3">
           {wishlist.map(({ product }) => (
             <li key={product.id}>
-              <Card className="h-full">
+              <Card className="h-full overflow-hidden rounded-[10px] border-border p-0">
+                <Link href={`/products/${encodeURIComponent(product.id)}`} aria-label="View product photo" className="group block"><div className="product-media relative aspect-square bg-[#f7f7fb]"><ProductImage imageUrl={product.images[0]?.url} categoryPath={product.category.path} alt={product.title} sizes="(max-width: 640px) 50vw, 33vw" /></div></Link>
                 <CardHeader>
                   <CardTitle>
                     <Link
                       href={`/products/${encodeURIComponent(product.id)}`}
                       className="text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
-                      {product.title}
+                      {product.title.replace(/\s*#\d+\s*$/, "")}
                     </Link>
                   </CardTitle>
                 </CardHeader>
@@ -50,7 +52,7 @@ export default async function BuyerWishlistPage() {
                   </Badge>
                 </CardContent>
                 <CardContent className="pt-0">
-                  <WishlistButton productId={product.id} initialWishlisted />
+                  <WishlistButton productId={product.id} initialWishlisted buttonLabel="Remove" />
                 </CardContent>
               </Card>
             </li>

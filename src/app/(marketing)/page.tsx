@@ -1,108 +1,54 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ProductCard } from "@/components/shop/product-card";
+import { getCategories } from "@/lib/queries/categories";
 import { getProducts } from "@/lib/queries/products";
 import { pageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
-export const metadata = pageMetadata(
-  "CampusMart | Campus marketplace",
-  "Buy and sell useful items in your campus community.",
-  "/",
-);
-
-const heroPhotos = [
-  { src: "/products/books.jpg", alt: "Books for campus" },
-  { src: "/products/electronics.jpg", alt: "Electronics for campus" },
-  { src: "/products/clothes.jpg", alt: "Clothing for campus" },
-];
+export const metadata = pageMetadata("CampusMart | Campus marketplace", "Buy and sell useful items in your campus community.", "/");
 
 export default async function HomePage() {
-  const { items } = await getProducts({ limit: 8 });
-
-  return (
-    <main className="w-full space-y-12 pb-12">
-      <section className="w-full overflow-hidden bg-gradient-to-br from-[#6307f8] via-[#3b087d] to-[#15002c] text-white">
-        <div className="page-shell grid min-h-[600px] items-center gap-10 py-12 md:grid-cols-[1.05fr_0.95fr] md:py-16">
-          <div className="max-w-2xl">
-            <p className="text-sm font-medium tracking-wide text-white/75">Your campus marketplace</p>
-            <h1 className="mt-5 text-5xl font-normal leading-[0.98] tracking-[-0.06em] sm:text-6xl md:text-[5.5rem]">
-              Find what you need. Sell what you make.
-            </h1>
-            <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/80">
-              Shop listings from approved vendors in your campus community.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                className="inline-flex min-h-12 items-center rounded-lg bg-white px-5 py-3 font-medium text-[#15002c] hover:bg-white/90"
-                href="/products"
-              >
-                Browse products
-              </Link>
-              <Link
-                className="inline-flex min-h-12 items-center rounded-lg border border-white/60 px-5 py-3 font-medium text-white hover:bg-white/10"
-                href="/register"
-              >
-                Sign up
-              </Link>
-            </div>
+  const [{ items }, allCategories] = await Promise.all([getProducts({ limit: 8 }), getCategories()]);
+  const categories = allCategories.filter((category) => category.parentId === null).slice(0, 8);
+  return <main className="w-full pb-16">
+    <section className="bg-[#f7f7fb] py-6 sm:py-10">
+      <div className="page-shell">
+        <div className="grid overflow-hidden rounded-[10px] border border-border bg-white md:min-h-[440px] md:grid-cols-2">
+          <div className="animate-rise flex flex-col justify-center gap-5 p-6 sm:p-10 lg:p-14">
+            <h1 className="font-heading text-5xl font-medium leading-[1.02] tracking-tight sm:text-6xl">Buy and sell on campus</h1>
+            <p className="animate-rise animate-rise-delay-1 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">Find the things you need, or pass along what you no longer do.</p>
+            <form action="/products" className="animate-rise animate-rise-delay-2 flex w-full max-w-xl rounded-[10px] border border-border bg-white p-1">
+              <label htmlFor="home-search" className="sr-only">Search products</label>
+              <input id="home-search" name="search" placeholder="What are you looking for?" className="h-12 min-w-0 flex-1 rounded-l-lg px-3 outline-none sm:px-4" />
+              <button className="rounded-lg bg-primary px-4 font-medium text-white hover:opacity-90 sm:px-6">Search</button>
+            </form>
           </div>
-
-          <div
-            aria-label="Featured campus products"
-            className="relative mx-auto h-[310px] w-full max-w-[500px] sm:h-[390px] md:mr-[-20px] md:h-[450px]"
-          >
-            {heroPhotos.map((photo, index) => (
-              <div
-                key={photo.src}
-                className={[
-                  "absolute overflow-hidden rounded-[24px] border-4 border-white/80 bg-white/10",
-                  "shadow-none",
-                  index === 0
-                    ? "left-[2%] top-[15%] h-[62%] w-[43%] -rotate-6"
-                    : index === 1
-                      ? "left-[31%] top-[4%] z-10 h-[66%] w-[45%] rotate-3"
-                      : "bottom-[1%] right-[2%] h-[62%] w-[43%] -rotate-3",
-                ].join(" ")}
-              >
-                <Image
-                  src={photo.src}
-                  alt={photo.alt}
-                  fill
-                  loading="eager"
-                  fetchPriority={index === 1 ? "high" : "auto"}
-                  sizes="(max-width: 768px) 45vw, 220px"
-                  className="object-cover"
-                />
-              </div>
-            ))}
+          <div className="animate-rise animate-rise-delay-1 relative aspect-[4/3] bg-[#f7f7fb] md:aspect-auto md:min-h-[440px]">
+            <Image
+              src="/products/books.jpg"
+              alt="Books available to buy and sell on campus"
+              fill
+              priority
+              sizes="(max-width: 768px) 100vw, 50vw"
+              className="object-cover"
+            />
           </div>
         </div>
-      </section>
-
-      <section className="page-shell space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-sm font-medium text-muted-foreground">Fresh finds</p>
-            <h2 className="font-heading text-3xl font-medium">Recently listed</h2>
-          </div>
-          <Link href="/products" className="text-sm font-medium text-foreground underline-offset-4 hover:underline">
-            See all products
-          </Link>
-        </div>
-        {items.length ? (
-          <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 lg:grid-cols-4">
-            {items.map((product, index) => (
-              <ProductCard key={product.id} product={product} isAboveFold={index === 0} />
-            ))}
-          </div>
-        ) : (
-          <p>New listings are coming soon.</p>
-        )}
-        <Link href="/help" className="inline-block text-sm font-medium underline-offset-4 hover:underline">
-          How CampusMart works
-        </Link>
-      </section>
-    </main>
-  );
+      </div>
+    </section>
+    <section className="page-shell mt-12 space-y-5">
+      <h2 className="font-heading text-3xl font-medium">Shop by category</h2>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {categories.map((category, index) => <Link key={category.id} href={`/categories/${category.path}`} className={`group animate-rise animate-rise-delay-${index % 3} overflow-hidden rounded-[10px] border border-border bg-white focus-visible:ring-2 focus-visible:ring-ring`}>
+          <div className="product-media relative aspect-square bg-[#f7f7fb]"><Image src={`/products/${category.path.split("/")[0] === "clothing" ? "clothes" : category.path.split("/")[0] === "stationery" ? "stationary" : category.path.split("/")[0]}.jpg`} alt="" fill sizes="(max-width: 640px) 50vw, 25vw" className="object-cover" /></div>
+          <p className="p-3 font-medium">{category.name}</p>
+        </Link>)}
+      </div>
+    </section>
+    <section className="page-shell mt-14 space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3"><h2 className="font-heading text-3xl font-medium">Recently listed</h2><Link href="/products" className="text-sm font-medium underline-offset-4 hover:underline">See all products</Link></div>
+      {items.length ? <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 lg:grid-cols-4">{items.map((product, index) => <ProductCard key={product.id} product={product} isAboveFold={index === 0} />)}</div> : <div className="rounded-[10px] bg-[#f7f7fb] p-6 text-center"><p>New listings are coming soon.</p><Link href="/products" className="mt-3 inline-block underline">Browse products</Link></div>}
+    </section>
+  </main>;
 }

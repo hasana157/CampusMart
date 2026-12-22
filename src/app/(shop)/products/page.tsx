@@ -33,10 +33,11 @@ export default async function ProductsPage({
   return (
     <main className="page-shell space-y-8 py-8">
       <header className="space-y-2">
+        <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground"><Link href="/" className="hover:underline">Home</Link><span aria-hidden="true"> / </span><span aria-current="page">Products</span></nav>
         <h1 className="font-heading text-4xl font-medium">Campus marketplace</h1>
         <p className="text-muted-foreground">Search products from approved campus vendors.</p>
       </header>
-      <form className="grid gap-3 rounded-[14px] bg-card p-5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]" action="/products">
+      <form className="grid gap-3 rounded-[10px] border border-border bg-[#f7f7fb] p-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]" action="/products">
         <input
           className="h-11 min-w-0 rounded-lg border border-input bg-card px-3 py-2"
           name="search"

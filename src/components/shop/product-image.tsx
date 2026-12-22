@@ -27,8 +27,9 @@ export function ProductImage({
 }) {
   const topLevelSlug = categoryPath.split("/")[0] ?? "";
   const categoryImage = `/products/${categoryImageSlugs[topLevelSlug] ?? topLevelSlug}.jpg`;
+  const titlePhoto = `/products/${alt.replace(/\s*#\d+\s*$/, "").toLowerCase().match(/[a-z0-9]+/g)?.join("-") ?? ""}.jpg`;
   const [src, setSrc] = useState(() => (
-    isPlaceholder(imageUrl) ? categoryImage : imageUrl ?? categoryImage
+    isPlaceholder(imageUrl) ? titlePhoto : imageUrl ?? titlePhoto
   ));
 
   return (
@@ -41,7 +42,9 @@ export function ProductImage({
       loading={isAboveFold ? "eager" : "lazy"}
       fetchPriority={isAboveFold ? "high" : "auto"}
       onError={() => {
-        if (src === categoryImage || isPlaceholder(src)) {
+        if (src === titlePhoto) {
+          setSrc(categoryImage);
+        } else if (src === categoryImage || isPlaceholder(src)) {
           setSrc("/product-placeholder.svg");
         } else {
           setSrc(categoryImage);

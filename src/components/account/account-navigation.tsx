@@ -33,7 +33,7 @@ export function AccountNavigation() {
               key={href}
               href={href}
               aria-current={active ? "page" : undefined}
-              className="shrink-0 rounded-lg px-3 py-2 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-muted aria-[current=page]:text-foreground"
+              className="shrink-0 rounded-lg px-3 py-2 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-secondary aria-[current=page]:text-foreground"
             >
               {label}
             </Link>
