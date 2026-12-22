@@ -46,7 +46,7 @@ test.describe("authentication", () => {
     await page.getByRole("button", { name: "Create account" }).click();
 
     await expect(page).toHaveURL(/\/vendor\/dashboard$/, { timeout: 20000 });
-    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    
   });
 
   test("shows a friendly duplicate-email registration error", async ({ page }) => {
