@@ -9,7 +9,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter);
   --font-mono: var(--font-inter);
-  --font-heading: var(--font-inter);
+  --font-heading: var(--font-source-serif-4);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -55,84 +55,84 @@
 }
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #ffffff;
+  --foreground: #15002c;
   --surface: #ffffff;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #15002c;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #4f46e5;
+  --popover-foreground: #15002c;
+  --primary: #6307f8;
   --primary-foreground: #ffffff;
-  --secondary: #e2e8f0;
-  --secondary-foreground: #0f172a;
-  --muted: #e2e8f0;
-  --muted-foreground: #475569;
-  --accent: #f59e0b;
-  --accent-foreground: #0f172a;
+  --secondary: #e1e2fe;
+  --secondary-foreground: #15002c;
+  --muted: #e1e2fe;
+  --muted-foreground: #5a5a72;
+  --accent: #e1e2fe;
+  --accent-foreground: #15002c;
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
   --success: #16a34a;
   --success-foreground: #0f172a;
   --warning: #d97706;
   --warning-foreground: #0f172a;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #4f46e5;
-  --chart-1: #4f46e5;
+  --border: #e4e4ec;
+  --input: #e4e4ec;
+  --ring: #6307f8;
+  --chart-1: #6307f8;
   --chart-2: #16a34a;
   --chart-3: #f59e0b;
   --chart-4: #dc2626;
-  --chart-5: #0f172a;
+  --chart-5: #15002c;
   --radius: 0.625rem;
   --sidebar: #ffffff;
-  --sidebar-foreground: #0f172a;
-  --sidebar-primary: #4f46e5;
+  --sidebar-foreground: #15002c;
+  --sidebar-primary: #6307f8;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f59e0b;
-  --sidebar-accent-foreground: #0f172a;
-  --sidebar-border: #e2e8f0;
-  --sidebar-ring: #4f46e5;
+  --sidebar-accent: #e1e2fe;
+  --sidebar-accent-foreground: #15002c;
+  --sidebar-border: #c6c6d2;
+  --sidebar-ring: #6307f8;
 }
 
 .dark {
-  --background: #0f172a;
-  --foreground: #f8fafc;
-  --surface: #1e293b;
-  --card: #1e293b;
-  --card-foreground: #f8fafc;
-  --popover: #1e293b;
-  --popover-foreground: #f8fafc;
-  --primary: #4f46e5;
+  --background: #f1f1f9;
+  --foreground: #15002c;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --card-foreground: #15002c;
+  --popover: #ffffff;
+  --popover-foreground: #15002c;
+  --primary: #6307f8;
   --primary-foreground: #ffffff;
-  --secondary: #334155;
-  --secondary-foreground: #f8fafc;
-  --muted: #334155;
-  --muted-foreground: #cbd5e1;
-  --accent: #f59e0b;
-  --accent-foreground: #0f172a;
+  --secondary: #e1e2fe;
+  --secondary-foreground: #15002c;
+  --muted: #e1e2fe;
+  --muted-foreground: #5a5a72;
+  --accent: #e1e2fe;
+  --accent-foreground: #15002c;
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
   --success: #16a34a;
   --success-foreground: #0f172a;
   --warning: #d97706;
   --warning-foreground: #0f172a;
-  --border: #334155;
-  --input: #334155;
-  --ring: #4f46e5;
-  --chart-1: #4f46e5;
+  --border: #c6c6d2;
+  --input: #c6c6d2;
+  --ring: #6307f8;
+  --chart-1: #6307f8;
   --chart-2: #16a34a;
   --chart-3: #f59e0b;
   --chart-4: #dc2626;
-  --chart-5: #f8fafc;
-  --sidebar: #1e293b;
-  --sidebar-foreground: #f8fafc;
-  --sidebar-primary: #4f46e5;
+  --chart-5: #15002c;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #15002c;
+  --sidebar-primary: #6307f8;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f59e0b;
-  --sidebar-accent-foreground: #0f172a;
-  --sidebar-border: #334155;
-  --sidebar-ring: #4f46e5;
+  --sidebar-accent: #e1e2fe;
+  --sidebar-accent-foreground: #15002c;
+  --sidebar-border: #c6c6d2;
+  --sidebar-ring: #6307f8;
 }
 
 @layer base {
@@ -145,4 +145,25 @@
   html {
     @apply font-sans;
   }
+  body { overflow-x: clip; }
+  a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+}
+
+.page-shell {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+.font-heading { font-family: var(--font-source-serif-4), Georgia, serif; }
+.animate-rise { animation: rise-in 260ms ease-out both; }
+.animate-rise-delay-1 { animation-delay: 80ms; }
+.animate-rise-delay-2 { animation-delay: 160ms; }
+.product-media img { transition: transform 220ms ease; }
+.group:hover .product-media img, .group:focus-visible .product-media img { transform: scale(1.04); }
+@keyframes rise-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }

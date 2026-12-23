@@ -26,7 +26,12 @@ export function centsToDecimal(cents: number): string {
   return `${sign}${Math.floor(abs / 100)}.${String(abs % 100).padStart(2, "0")}`;
 }
 
-/** 1250 -> "Rs 12.50". Currency label is kept in one place so it is easy to change. */
-export function formatPrice(cents: number, currencyLabel = "Rs"): string {
-  return `${currencyLabel} ${centsToDecimal(cents)}`;
+const priceFormatter = new Intl.NumberFormat("en-US", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+/** Formats every displayed price as "PKR 3,432.39". */
+export function formatPrice(cents: number): string {
+  return `PKR ${priceFormatter.format(cents / 100)}`;
 }

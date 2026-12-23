@@ -1,20 +1,98 @@
-import Link from "next/link";
-import Image from "next/image";
 import type { Metadata } from "next";
-import { getProducts } from "@/lib/queries/products";
+import Link from "next/link";
+import { ProductCard } from "@/components/shop/product-card";
 import { getCategories } from "@/lib/queries/categories";
+import { getProducts } from "@/lib/queries/products";
 import { getVendors } from "@/lib/queries/vendors";
-import { formatPrice } from "@/lib/money";
 import { pageMetadata } from "@/lib/seo";
+
 export const revalidate = 60;
-export const metadata: Metadata = pageMetadata("Products | CampusMart", "Browse campus products from approved vendors.", "/products");
-export default async function ProductsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const params = await searchParams; const value = (key: string) => Array.isArray(params[key]) ? params[key]?.[0] : params[key];
-  const search = value("search")?.slice(0, 100); const categoryPath = value("category"); const vendorSlug = value("vendor"); const cursor = value("cursor");
-  const [result, cats, vendors] = await Promise.all([getProducts({ search, categoryPath, vendorSlug, cursor, limit: 12 }), getCategories(), getVendors()]);
-  return <main className="space-y-6"><header><h1 className="text-3xl font-bold">Campus marketplace</h1><p className="text-muted-foreground">Search products from approved campus vendors.</p></header>
-    <form className="flex flex-wrap gap-3" action="/products"><input className="rounded-md border px-3 py-2" name="search" defaultValue={search} placeholder="Search products"/><select className="rounded-md border px-3 py-2" name="category" defaultValue={categoryPath ?? ""}><option value="">All categories</option>{cats.map((c)=><option key={c.id} value={c.path}>{c.name}</option>)}</select><select className="rounded-md border px-3 py-2" name="vendor" defaultValue={vendorSlug ?? ""}><option value="">All vendors</option>{vendors.map((v)=><option key={v.id} value={v.slug}>{v.name}</option>)}</select><button className="rounded-md bg-primary px-4 py-2 text-primary-foreground">Search</button></form>
-    {result.items.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{result.items.map((p)=><Link key={p.id} href={`/products/${p.id}`} className="overflow-hidden rounded-xl border"><div className="relative aspect-video bg-muted">{p.images[0]&&<Image fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" src={p.images[0].url} alt="" className="object-cover"/>}</div><div className="space-y-1 p-4"><h2 className="font-semibold">{p.title}</h2><p>{formatPrice(p.priceCents)}</p><p className="text-sm text-muted-foreground">{p.stock} in stock · {p.vendor.name}</p></div></Link>)}</div> : <p className="rounded-lg border border-dashed p-8 text-center">No products found. Try another search or category.</p>}
-    {result.nextCursor&&<Link className="inline-block rounded-md border px-4 py-2" href={`/products?${new URLSearchParams({...(search?{search}:{}),...(categoryPath?{category:categoryPath}:{}),...(vendorSlug?{vendor:vendorSlug}:{}),cursor:result.nextCursor})}`}>Next products</Link>}
-  </main>;
+export const metadata: Metadata = pageMetadata(
+  "Products | CampusMart",
+  "Browse campus products from approved vendors.",
+  "/products",
+);
+
+export default async function ProductsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const value = (key: string) => Array.isArray(params[key]) ? params[key]?.[0] : params[key];
+  const search = value("search")?.slice(0, 100);
+  const categoryPath = value("category");
+  const vendorSlug = value("vendor");
+  const cursor = value("cursor");
+  const [result, categories, vendors] = await Promise.all([
+    getProducts({ search, categoryPath, vendorSlug, cursor, limit: 12 }),
+    getCategories(),
+    getVendors(),
+  ]);
+
+  return (
+    <main className="page-shell space-y-8 py-8">
+      <header className="space-y-2">
+        <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground"><Link href="/" className="hover:underline">Home</Link><span aria-hidden="true"> / </span><span aria-current="page">Products</span></nav>
+        <h1 className="font-heading text-4xl font-medium">Campus marketplace</h1>
+        <p className="text-muted-foreground">Search products from approved campus vendors.</p>
+      </header>
+      <form className="grid gap-3 rounded-[10px] border border-border bg-[#f7f7fb] p-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]" action="/products">
+        <input
+          className="h-11 min-w-0 rounded-lg border border-input bg-card px-3 py-2"
+          name="search"
+          defaultValue={search}
+          placeholder="Search products"
+        />
+        <select
+          className="h-11 min-w-0 rounded-lg border border-input bg-card px-3 py-2"
+          name="category"
+          defaultValue={categoryPath ?? ""}
+        >
+          <option value="">All categories</option>
+          {categories.map((category) => (
+            <option key={category.id} value={category.path}>{category.name}</option>
+          ))}
+        </select>
+        <select
+          className="h-11 min-w-0 rounded-lg border border-input bg-card px-3 py-2"
+          name="vendor"
+          defaultValue={vendorSlug ?? ""}
+        >
+          <option value="">All vendors</option>
+          {vendors.map((vendor) => (
+            <option key={vendor.id} value={vendor.slug}>{vendor.name}</option>
+          ))}
+        </select>
+        <button className="h-11 rounded-lg bg-primary px-5 font-medium text-primary-foreground hover:bg-primary/90">
+          Search
+        </button>
+      </form>
+
+      {result.items.length ? (
+        <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 lg:grid-cols-4">
+          {result.items.map((product, index) => (
+            <ProductCard key={product.id} product={product} isAboveFold={index === 0} />
+          ))}
+        </div>
+      ) : (
+        <p className="rounded-[14px] bg-card p-5 text-center">
+          No products found. Try another search or category.
+        </p>
+      )}
+      {result.nextCursor && (
+        <Link
+          className="inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-4 py-2 font-medium hover:bg-muted"
+          href={`/products?${new URLSearchParams({
+            ...(search ? { search } : {}),
+            ...(categoryPath ? { category: categoryPath } : {}),
+            ...(vendorSlug ? { vendor: vendorSlug } : {}),
+            cursor: result.nextCursor,
+          })}`}
+        >
+          Next products
+        </Link>
+      )}
+    </main>
+  );
 }

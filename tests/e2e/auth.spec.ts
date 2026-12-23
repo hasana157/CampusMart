@@ -8,6 +8,17 @@ import {
   uniqueE2EEmail,
 } from "./helpers/fixtures";
 
+async function tabUntilFocused(
+  page: import("@playwright/test").Page,
+  locator: import("@playwright/test").Locator,
+): Promise<void> {
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    if (await locator.evaluate((element) => element === document.activeElement)) return;
+    await page.keyboard.press("Tab");
+  }
+  throw new Error("Keyboard navigation did not reach the expected control.");
+}
+
 test.describe("authentication", () => {
   test.skip(!process.env.DATABASE_URL, "requires a configured test database");
   test.afterAll(cleanupTrackedE2EData);
@@ -127,10 +138,9 @@ test.describe("authentication", () => {
 
     await page.goto("/login");
     await page.keyboard.press("Tab");
-    await expect(page.getByRole("link", { name: "CampusMart" })).toBeFocused();
-    await page.keyboard.press("Tab");
+    await expect(page.getByRole("banner").getByRole("link", { name: "CampusMart" })).toBeFocused();
     const loginEmail = page.getByLabel("Email", { exact: true });
-    await expect(loginEmail).toBeFocused();
+    await tabUntilFocused(page, loginEmail);
     await expect
       .poll(() => loginEmail.evaluate((element) => element.matches(":focus-visible")))
       .toBe(true);
@@ -150,8 +160,8 @@ test.describe("authentication", () => {
 
     await page.goto("/register");
     await page.keyboard.press("Tab");
-    await expect(page.getByRole("link", { name: "CampusMart" })).toBeFocused();
-    await page.keyboard.press("Tab");
+    await expect(page.getByRole("banner").getByRole("link", { name: "CampusMart" })).toBeFocused();
+    await tabUntilFocused(page, page.getByLabel("Name", { exact: true }));
     await expect(page.getByLabel("Name", { exact: true })).toBeFocused();
     await page.keyboard.press("Tab");
     const registerEmail = page.getByLabel("Email", { exact: true });

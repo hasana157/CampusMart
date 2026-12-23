@@ -64,7 +64,7 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
       </Button>
       <p className="text-center text-sm text-muted-foreground">
         New to CampusMart?{" "}
-        <Link href="/register" className="font-medium text-primary underline-offset-4 hover:underline">
+        <Link href="/register" className="font-medium text-foreground underline-offset-4 hover:underline">
           Create an account
         </Link>
       </p>

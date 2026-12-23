@@ -39,6 +39,6 @@ export async function getProductById(id: string) {
   return unstable_cache(() => prisma.product.findFirst({
     where: { id, status: ProductStatus.PUBLISHED, vendor: { status: "APPROVED" } },
     include: { vendor: true, category: true, images: { orderBy: { position: "asc" } }, _count: { select: { reviews: true } },
-      reviews: { select: { rating: true } } },
+      reviews: { select: { rating: true, body: true }, orderBy: { createdAt: "desc" } } },
   }), [`product-${id}`], { revalidate: 300, tags: [products, product(id)] })();
 }

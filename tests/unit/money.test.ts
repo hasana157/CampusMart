@@ -30,6 +30,7 @@ describe("money helpers", () => {
 
   it("formats cents for display", () => {
     expect(centsToDecimal(1205)).toBe("12.05");
-    expect(formatPrice(99)).toBe("Rs 0.99");
+    expect(formatPrice(99)).toBe("PKR 0.99");
+    expect(formatPrice(343239)).toBe("PKR 3,432.39");
   });
 });

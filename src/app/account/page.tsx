@@ -41,16 +41,16 @@ export default async function AccountPage() {
       <section aria-labelledby="recent-orders-heading" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="recent-orders-heading" className="text-xl font-semibold">Recent orders</h2>
-          <Link href="/account/orders" className="text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+          <Link href="/account/orders" className="text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
             View all orders
           </Link>
         </div>
         {overview.recentOrders.length ? (
-          <ul className="divide-y rounded-xl border bg-background">
+          <ul className="divide-y rounded-[14px] bg-card">
             {overview.recentOrders.map((order) => (
-              <li key={order.id} className="flex flex-wrap items-center justify-between gap-4 p-4">
+              <li key={order.id} className="flex flex-wrap items-center justify-between gap-4 p-5">
                 <div className="space-y-1">
-                  <Link href={`/account/orders/${encodeURIComponent(order.id)}`} className="font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                  <Link href={`/account/orders/${encodeURIComponent(order.id)}`} className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
                     Order {order.id}
                   </Link>
                   <p className="text-sm text-muted-foreground">
@@ -65,10 +65,10 @@ export default async function AccountPage() {
             ))}
           </ul>
         ) : (
-          <div className="rounded-xl border border-dashed bg-background p-6">
+          <div className="rounded-[14px] bg-card p-5">
             <p className="font-medium">You haven’t placed an order yet.</p>
             <p className="mt-1 text-sm text-muted-foreground">Browse CampusMart to find something for your campus.</p>
-            <Link href="/products" className="mt-4 inline-block font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            <Link href="/products" className="mt-4 inline-block font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
               Browse products
             </Link>
           </div>
