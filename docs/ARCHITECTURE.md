@@ -28,8 +28,45 @@
 
 ## Database
 
+- PostgreSQL is the primary data store. `docker-compose.yml` provides a local PostgreSQL 16
+  service, while CI uses PostgreSQL 17.
+- `prisma/schema.prisma` defines the application models and enum types. The schema covers
+  users and roles, vendors, category hierarchy, products and images, orders and order items,
+  reviews, and wishlists.
+- `prisma/migrations/` contains the versioned SQL migrations. `prisma.config.ts` selects the
+  migration path and database URL.
+- `src/lib/db.ts` creates the shared Prisma client using the PostgreSQL adapter.
+- `prisma/seed.ts` deterministically wipes and recreates demo data. The seed produces users,
+  vendors, categories, products, images, orders, order items, reviews, and wishlist rows.
+- Database scripts provide migration, generation, seeding, verification, reset, Studio, and
+  performance checks. `scripts/db-reset.ts` rejects non-local or unrelated database names.
+
 ## Authentication
 
+- Authentication actions in `src/lib/auth/actions.ts` validate login and registration input,
+  hash passwords with bcrypt, and create or delete the session cookie.
+- `src/lib/auth/session-token.ts` signs session payloads with HMAC-SHA256 and validates expiry,
+  role, and signature. The `cm_session` cookie is HTTP-only, same-site lax, and secure in
+  production.
+- `AUTH_SECRET` must be at least 32 characters in production. Development uses a documented
+  development-only fallback.
+- `src/proxy.ts` protects `/account`, `/vendor`, and `/admin` routes, redirects signed-out users
+  to login, and checks role access before requests reach protected pages.
+- `src/lib/auth/session.ts` provides `getSession()` and `requireRole()` for server components.
+  `safeRedirect()` prevents open redirects after login or registration.
+
 ## Deployment
+
+- CI runs on pull requests with PostgreSQL 17. It installs dependencies, generates Prisma,
+  applies migrations, seeds the database, generates Next.js types, and runs lint, typecheck,
+  unit tests, and a production build.
+- Production configuration requires `DATABASE_URL`, `DIRECT_URL`, and a long random
+  `AUTH_SECRET`. `NEXT_PUBLIC_APP_URL` and `REVALIDATE_SECRET` are also supported by the
+  environment contract.
+- Deployment should run `npm run db:generate`, apply migrations with
+  `npx prisma migrate deploy`, build with `npm run build`, and start with `npm run start`.
+- `/api/health` runs a database query and returns HTTP 200 only when PostgreSQL is reachable.
+- Environment files and generated test artifacts are not deployment inputs and must not be
+  committed.
 
 ## Decisions
