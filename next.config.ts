@@ -16,6 +16,11 @@ const nextConfig: NextConfig = {
         hostname: "uploads.example.com",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "picsum.photos",
+        pathname: "/seed/**",
+      },
     ],
   },
   async redirects() {
