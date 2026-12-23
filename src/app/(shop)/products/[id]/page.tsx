@@ -1,43 +1,138 @@
-import { notFound } from "next/navigation";
-import Link from "next/link";
 import type { Metadata } from "next";
-import { ProductBuyerPanel } from "@/components/buyer/product-buyer-panel";
-import { ProductImage } from "@/components/shop/product-image";
-import { ProductCard } from "@/components/shop/product-card";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { Package } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ProductActions } from "@/components/shop/product-actions";
+import { ProductReviews } from "@/components/shop/product-reviews";
+import { RecentlyViewed } from "@/components/shop/recently-viewed";
+import { ReviewForm } from "@/components/shop/review-form";
+import { formatPrice } from "@/components/shop/format-price";
+import { getCategoryById } from "@/lib/queries/categories";
 import { getProductById, getProducts } from "@/lib/queries/products";
-import { formatPrice } from "@/lib/money";
-import { pageMetadata, productJsonLd } from "@/lib/seo";
+import { getVendorById } from "@/lib/queries/vendors";
+import { serializeJsonLd } from "@/lib/seo";
 
-export const revalidate = 300;
-type Props = { params: Promise<{ id: string }> };
+export const revalidate = 60;
+
+type Props = {
+  params: Promise<{ id: string }>;
+};
 
 export async function generateStaticParams() {
-  const { items } = await getProducts({ limit: 20 });
+  const { items } = await getProducts({ limit: 50 });
   return items.map(({ id }) => ({ id }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const item = await getProductById(id);
-  return item ? { ...pageMetadata(item.title, item.description, `/products/${item.id}`), openGraph: { title: item.title, description: item.description, url: `/products/${item.id}`, images: item.images.map((image) => image.url), type: "website" } } : {};
+  if (!item) notFound();
+
+  return {
+    title: item.title,
+    description: item.description,
+    openGraph: {
+      title: item.title,
+      description: item.description,
+      type: "website",
+    },
+  };
 }
 
 export default async function ProductPage({ params }: Props) {
   const { id } = await params;
   const product = await getProductById(id);
   if (!product) notFound();
-  const related = await getProducts({ categoryPath: product.category.path, limit: 5 });
-  const moreProducts = related.items.filter((item) => item.id !== product.id).slice(0, 4);
-  const jsonLd = productJsonLd(product);
-  const title = product.title.replace(/\s*#\d+\s*$/, "");
-  return <main className="page-shell space-y-10 py-8">
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-    <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground"><Link href="/" className="hover:underline">Home</Link><span aria-hidden="true"> / </span><Link href={`/categories/${product.category.path}`} className="hover:underline">{product.category.name}</Link><span aria-hidden="true"> / </span><span aria-current="page">{title}</span></nav>
-    <div className="grid items-start gap-8 md:grid-cols-2">
-      <div className="product-media relative aspect-square overflow-hidden rounded-[10px] border border-border bg-[#f7f7fb]"><ProductImage imageUrl={product.images[0]?.url} categoryPath={product.category.path} alt={title} sizes="(max-width: 768px) 100vw, 50vw" isAboveFold /></div>
-      <section className="space-y-5"><p className="text-sm text-muted-foreground"><Link className="hover:underline" href={`/vendors/${product.vendor.slug}`}>{product.vendor.name}</Link></p><h1 className="font-heading text-4xl font-medium">{title}</h1><p className="text-2xl font-semibold">{formatPrice(product.priceCents)}</p><p>{product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}</p><p className="leading-relaxed text-muted-foreground">{product.description}</p><ProductBuyerPanel productId={product.id} stock={product.stock} /></section>
-    </div>
-    <section className="space-y-4"><h2 className="font-heading text-2xl font-medium">Reviews</h2>{product.reviews.length ? <ul className="grid gap-3 sm:grid-cols-2">{product.reviews.map((review, index) => <li key={index} className="rounded-[10px] border border-border p-4"><p className="font-medium">{review.rating} out of 5</p>{review.body && <p className="mt-2 text-sm text-muted-foreground">{review.body}</p>}</li>)}</ul> : <p className="text-sm text-muted-foreground">No reviews yet.</p>}</section>
-    {moreProducts.length > 0 && <section className="space-y-4"><h2 className="font-heading text-2xl font-medium">More from {product.category.name}</h2><div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-4">{moreProducts.map((item) => <ProductCard key={item.id} product={item} />)}</div></section>}
-  </main>;
+
+  const [vendor, category] = await Promise.all([
+    getVendorById(product.vendorId),
+    getCategoryById(product.categoryId),
+  ]);
+  if (!vendor || !category) notFound();
+
+  const jsonLd = serializeJsonLd({
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.title,
+    description: product.description,
+    sku: product.id,
+    category: category.name,
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "USD",
+      price: (product.priceCents / 100).toFixed(2),
+      availability:
+        product.stock > 0
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
+      seller: {
+        "@type": "Organization",
+        name: vendor.name,
+      },
+    },
+  });
+
+  return (
+    <main className="space-y-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+      <div className="grid gap-8 lg:grid-cols-[1fr_0.85fr]">
+        <div className="flex min-h-72 items-center justify-center rounded-2xl bg-muted text-muted-foreground" aria-hidden="true">
+          <Package className="size-20" strokeWidth={1.2} />
+        </div>
+        <section className="space-y-5">
+          <div className="flex flex-wrap gap-2">
+            <Badge variant="secondary">{category.name}</Badge>
+            <Badge variant={product.stock > 0 ? "default" : "outline"}>
+              {product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}
+            </Badge>
+          </div>
+          <div className="space-y-2">
+            <h1 className="text-3xl font-bold tracking-tight">{product.title}</h1>
+            <p className="text-2xl font-semibold">{formatPrice(product.priceCents)}</p>
+            <p className="text-sm text-muted-foreground">
+              Sold by{" "}
+              <Link className="font-medium text-primary hover:underline" href={`/vendors/${vendor.slug}`}>
+                {vendor.name}
+              </Link>
+            </p>
+          </div>
+          <p className="leading-7 text-muted-foreground">{product.description}</p>
+          <ProductActions productId={product.id} title={product.title} stock={product.stock} />
+        </section>
+      </div>
+
+      <section aria-labelledby="product-reviews-heading" className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle id="product-reviews-heading">Customer reviews</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Suspense fallback={<div className="space-y-3"><Skeleton className="h-5 w-1/3" /><Skeleton className="h-12 w-full" /></div>}>
+              <ProductReviews productId={product.id} />
+            </Suspense>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Share your experience</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ReviewForm productId={product.id} />
+          </CardContent>
+        </Card>
+      </section>
+
+      <RecentlyViewed
+        current={{
+          id: product.id,
+          title: product.title,
+          priceCents: product.priceCents,
+        }}
+      />
+    </main>
+  );
 }

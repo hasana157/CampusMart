@@ -1,10 +1,13 @@
+import type { ReactNode } from "react";
+import { RoleSidebar } from "@/components/layout/role-sidebar";
 import { requireRole } from "@/lib/auth/session";
-export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+
+export default async function AdminLayout({ children }: { children: ReactNode }) {
   await requireRole("ADMIN");
   return (
-    <div className="flex">
-      <aside className="w-48 space-y-3 border-r p-4"><strong>Administration</strong><nav className="grid gap-2"><a href="/admin">Overview</a><a href="/admin/vendors">Vendors</a><a href="/admin/reports">Reports</a></nav></aside>
-      <main className="min-w-0 flex-1 p-6">{children}</main>
+    <div className="flex min-h-screen flex-col md:flex-row">
+      <RoleSidebar role="ADMIN" />
+      <div className="min-w-0 flex-1 p-4 sm:p-6">{children}</div>
     </div>
   );
 }

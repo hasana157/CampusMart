@@ -1,98 +1,145 @@
-import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
-import { ProductCard } from "@/components/shop/product-card";
+import type { ProductSort } from "@/lib/queries/products";
 import { getCategories } from "@/lib/queries/categories";
 import { getProducts } from "@/lib/queries/products";
 import { getVendors } from "@/lib/queries/vendors";
-import { pageMetadata } from "@/lib/seo";
+import { CatalogControls } from "@/components/shop/catalog-controls";
+import { ProductCard } from "@/components/shop/product-card";
+import { ProductGridSkeleton } from "@/components/shop/product-grid-skeleton";
+import { buttonVariants } from "@/components/ui/button";
 
-export const revalidate = 60;
-export const metadata: Metadata = pageMetadata(
-  "Products | CampusMart",
-  "Browse campus products from approved vendors.",
-  "/products",
-);
+type SearchParams = Record<string, string | string[] | undefined>;
+
+type ProductFilters = {
+  q?: string;
+  categoryPath?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  inStock?: boolean;
+  sort: ProductSort;
+  cursor?: string;
+};
+
+function firstValue(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+function parseFilters(params: SearchParams): ProductFilters {
+  const sortValue = firstValue(params.sort);
+  const sort: ProductSort =
+    sortValue === "price-asc" || sortValue === "price-desc" ? sortValue : "newest";
+  const parsePrice = (value: string | undefined) => {
+    if (value === undefined || value.trim() === "") return undefined;
+    const price = Number(value);
+    return Number.isFinite(price) && price >= 0 ? price : undefined;
+  };
+
+  return {
+    q: firstValue(params.q),
+    categoryPath: firstValue(params.category),
+    minPrice: parsePrice(firstValue(params.minPrice)),
+    maxPrice: parsePrice(firstValue(params.maxPrice)),
+    inStock: firstValue(params.inStock) === "true",
+    sort,
+    cursor: firstValue(params.cursor),
+  };
+}
+
+function toQueryString(params: SearchParams, cursor: string): string {
+  const query = new URLSearchParams(toSearchParams(params));
+  query.delete("cursor");
+  query.set("cursor", cursor);
+  return query.toString();
+}
+
+function toSearchParams(params: SearchParams): string {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined) continue;
+    if (Array.isArray(value)) value.forEach((item) => query.append(key, item));
+    else query.set(key, value);
+  }
+  return query.toString();
+}
+
+async function ProductResults({
+  filters,
+  params,
+}: {
+  filters: ProductFilters;
+  params: SearchParams;
+}) {
+  const [result, categories, vendors] = await Promise.all([
+    getProducts({ ...filters, limit: 12 }),
+    getCategories(),
+    getVendors(),
+  ]);
+  const categoryById = new Map(categories.map((item) => [item.id, item.name]));
+  const vendorById = new Map(vendors.map((item) => [item.id, item.name]));
+
+  return (
+    <section aria-labelledby="product-results-heading" className="space-y-4">
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="product-results-heading" className="text-lg font-semibold">Products</h2>
+        <p className="text-sm text-muted-foreground">
+          {result.items.length} {result.items.length === 1 ? "item" : "items"} on this page
+        </p>
+      </div>
+      {result.items.length ? (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {result.items.map((item) => (
+            <ProductCard
+              key={item.id}
+              product={item}
+              categoryName={categoryById.get(item.categoryId)}
+              vendorName={vendorById.get(item.vendorId)}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-xl border border-dashed p-8 text-center">
+          <h3 className="font-semibold">No products match those filters</h3>
+          <p className="mt-1 text-sm text-muted-foreground">Try a different search or clear a filter.</p>
+        </div>
+      )}
+      {result.nextCursor && (
+        <div className="flex justify-center pt-2">
+          <Link
+            href={`/products?${toQueryString(params, result.nextCursor)}`}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            Load more
+          </Link>
+        </div>
+      )}
+    </section>
+  );
+}
 
 export default async function ProductsPage({
   searchParams,
 }: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
-  const value = (key: string) => Array.isArray(params[key]) ? params[key]?.[0] : params[key];
-  const search = value("search")?.slice(0, 100);
-  const categoryPath = value("category");
-  const vendorSlug = value("vendor");
-  const cursor = value("cursor");
-  const [result, categories, vendors] = await Promise.all([
-    getProducts({ search, categoryPath, vendorSlug, cursor, limit: 12 }),
-    getCategories(),
-    getVendors(),
-  ]);
+  const filters = parseFilters(params);
+  const categories = await getCategories();
+  const controlParams = toSearchParams(params);
 
   return (
-    <main className="page-shell space-y-8 py-8">
+    <main className="space-y-7">
       <header className="space-y-2">
-        <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground"><Link href="/" className="hover:underline">Home</Link><span aria-hidden="true"> / </span><span aria-current="page">Products</span></nav>
-        <h1 className="font-heading text-4xl font-medium">Campus marketplace</h1>
-        <p className="text-muted-foreground">Search products from approved campus vendors.</p>
+        <p className="text-sm font-medium text-primary">Find your next campus essential</p>
+        <h1 className="text-3xl font-bold tracking-tight">Shop products</h1>
+        <p className="text-muted-foreground">Search trusted listings and refine by category, price, or availability.</p>
       </header>
-      <form className="grid gap-3 rounded-[10px] border border-border bg-[#f7f7fb] p-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]" action="/products">
-        <input
-          className="h-11 min-w-0 rounded-lg border border-input bg-card px-3 py-2"
-          name="search"
-          defaultValue={search}
-          placeholder="Search products"
-        />
-        <select
-          className="h-11 min-w-0 rounded-lg border border-input bg-card px-3 py-2"
-          name="category"
-          defaultValue={categoryPath ?? ""}
-        >
-          <option value="">All categories</option>
-          {categories.map((category) => (
-            <option key={category.id} value={category.path}>{category.name}</option>
-          ))}
-        </select>
-        <select
-          className="h-11 min-w-0 rounded-lg border border-input bg-card px-3 py-2"
-          name="vendor"
-          defaultValue={vendorSlug ?? ""}
-        >
-          <option value="">All vendors</option>
-          {vendors.map((vendor) => (
-            <option key={vendor.id} value={vendor.slug}>{vendor.name}</option>
-          ))}
-        </select>
-        <button className="h-11 rounded-lg bg-primary px-5 font-medium text-primary-foreground hover:bg-primary/90">
-          Search
-        </button>
-      </form>
-
-      {result.items.length ? (
-        <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 lg:grid-cols-4">
-          {result.items.map((product, index) => (
-            <ProductCard key={product.id} product={product} isAboveFold={index === 0} />
-          ))}
-        </div>
-      ) : (
-        <p className="rounded-[14px] bg-card p-5 text-center">
-          No products found. Try another search or category.
-        </p>
-      )}
-      {result.nextCursor && (
-        <Link
-          className="inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-4 py-2 font-medium hover:bg-muted"
-          href={`/products?${new URLSearchParams({
-            ...(search ? { search } : {}),
-            ...(categoryPath ? { category: categoryPath } : {}),
-            ...(vendorSlug ? { vendor: vendorSlug } : {}),
-            cursor: result.nextCursor,
-          })}`}
-        >
-          Next products
-        </Link>
-      )}
+      <Suspense fallback={<div aria-label="Loading search filters" className="h-28 animate-pulse rounded-xl bg-muted" />}>
+        <CatalogControls key={controlParams} categories={categories} initialParams={controlParams} />
+      </Suspense>
+      <Suspense fallback={<ProductGridSkeleton />}>
+        <ProductResults filters={filters} params={params} />
+      </Suspense>
     </main>
   );
 }
