@@ -128,7 +128,7 @@ export function ProductActions({ productId, title, stock }: Props) {
             {saved ? "Saved" : "Save"}
           </Button>
         ) : sessionLoaded ? (
-          <Button type="button" variant="outline" render={<Link href="/login" />}>
+          <Button nativeButton={false} variant="outline" render={<Link href="/login" />}>
             <Heart aria-hidden="true" />
             Sign in to save
           </Button>

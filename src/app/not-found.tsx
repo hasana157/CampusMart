@@ -10,7 +10,7 @@ export default function NotFound() {
         The page may have moved, or the item is no longer available.
       </p>
       <div className="flex flex-wrap justify-center gap-3">
-        <Button type="button" render={<Link href="/" />}>Go home</Button>
+        <Button nativeButton={false} render={<Link href="/" />}>Go home</Button>
         <Link href="/products" className={buttonVariants({ variant: "outline" })}>
           Browse products
         </Link>

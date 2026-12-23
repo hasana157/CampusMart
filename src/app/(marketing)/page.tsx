@@ -41,7 +41,7 @@ export default async function HomePage() {
             Browse practical finds from approved student vendors, from course books to everyday tech.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Button type="button" variant="secondary" render={<Link href="/products" />}>
+            <Button nativeButton={false} variant="secondary" render={<Link href="/products" />}>
               Explore products
             </Button>
             <Link
