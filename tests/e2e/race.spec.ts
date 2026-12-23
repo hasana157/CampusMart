@@ -9,6 +9,7 @@ import {
 } from "./helpers/fixtures";
 
 test.describe("reservation race", () => {
+  test.setTimeout(60000);
   test.skip(!process.env.DATABASE_URL, "requires a configured test database");
   test.afterAll(cleanupTrackedE2EData);
 

@@ -59,7 +59,10 @@ test.describe("buyer account pages", () => {
       .poll(() => overviewLink.evaluate((element) => element.matches(":focus-visible")))
       .toBe(true);
 
-    await accountNav.getByRole("link", { name: "My orders" }).click();
+    await Promise.all([
+      page.waitForURL(/\/account\/orders(?:[/?#]|$)/),
+      accountNav.getByRole("link", { name: "My orders" }).click(),
+    ]);
     await expect(page.getByRole("heading", { name: "My orders" })).toBeVisible();
     await expect(page.getByRole("link", { name: reservedOrderId, exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: completedOrderId, exact: true })).toBeVisible();
