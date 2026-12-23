@@ -44,7 +44,9 @@ test.describe("buyer wishlist", () => {
 
     await page.goto("/account/wishlist");
     await expect(page.getByRole("heading", { name: "Wishlist" })).toBeVisible();
-    await expect(page.getByText("Manage wishlist items from the product page.")).toBeVisible();
+    await expect(
+      page.getByText("Remove saved products here whenever you’re done with them."),
+    ).toBeVisible();
     await expect(page.getByRole("link", { name: product.title })).toBeVisible();
     await expect(page.getByText(`In stock (${product.stock})`)).toBeVisible();
     await page.getByRole("button", { name: "Remove from wishlist" }).click();

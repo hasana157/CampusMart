@@ -1,11 +1,5 @@
-const pkrFormatter = new Intl.NumberFormat("en-PK", {
-  style: "currency",
-  currency: "PKR",
-  currencyDisplay: "code",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
+import { formatPrice } from "@/lib/money";
 
 export function formatPriceCents(priceCents: number): string {
-  return pkrFormatter.format(priceCents / 100);
+  return formatPrice(priceCents);
 }

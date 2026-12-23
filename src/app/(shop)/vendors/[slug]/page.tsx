@@ -1,12 +1,78 @@
-import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Badge } from "@/components/ui/badge";
+import { ProductCard } from "@/components/shop/product-card";
+import { getCategories } from "@/lib/queries/categories";
+import { getProducts } from "@/lib/queries/products";
 import { getVendorBySlug, getVendors } from "@/lib/queries/vendors";
-import { formatPrice } from "@/lib/money";
-import { pageMetadata } from "@/lib/seo";
-export const revalidate=300;
+
+export const revalidate = 60;
+
+type Props = {
+  params: Promise<{ slug: string }>;
+};
+
 export async function generateStaticParams() {
   const vendors = await getVendors();
-  return vendors.slice(0, 20).map(({ slug }) => ({ slug }));
+  return vendors.map((vendor) => ({ slug: vendor.slug }));
 }
-export async function generateMetadata({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const v=await getVendorBySlug(slug);return v?pageMetadata(`${v.name} | CampusMart`,v.description,`/vendors/${v.slug}`):{};}
-export default async function VendorPage({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const v=await getVendorBySlug(slug);if(!v)notFound();return <main className="space-y-6"><header><h1 className="text-3xl font-bold">{v.name}</h1><p className="mt-2 text-muted-foreground">{v.description}</p></header>{v.products.length?<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{v.products.map((p)=><Link key={p.id} href={`/products/${p.id}`} className="rounded-xl border p-4"><h2 className="font-semibold">{p.title}</h2><p>{formatPrice(p.priceCents)}</p><p className="text-sm text-muted-foreground">{p.stock} in stock</p></Link>)}</div>:<p>This vendor has no published listings yet.</p>}</main>;}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const vendor = await getVendorBySlug(slug);
+  if (!vendor) notFound();
+
+  return {
+    title: vendor.name,
+    description: vendor.description,
+  };
+}
+
+export default async function VendorPage({ params }: Props) {
+  const { slug } = await params;
+  const vendor = await getVendorBySlug(slug);
+  if (!vendor) notFound();
+
+  const [products, categories] = await Promise.all([
+    getProducts({ limit: 50 }),
+    getCategories(),
+  ]);
+  const vendorProducts = products.items.filter((item) => item.vendorId === vendor.id);
+  const categoryNames = new Map(categories.map((item) => [item.id, item.name]));
+
+  return (
+    <main className="space-y-8">
+      <header className="space-y-3 rounded-2xl border bg-card p-6 sm:p-8">
+        <Badge variant="secondary">Approved vendor</Badge>
+        <h1 className="text-3xl font-bold tracking-tight">{vendor.name}</h1>
+        <p className="max-w-2xl text-muted-foreground">{vendor.description}</p>
+        <Link
+          href="/vendors"
+          className="inline-block rounded-sm text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          All vendors
+        </Link>
+      </header>
+      <section aria-labelledby="vendor-products-heading" className="space-y-4">
+        <h2 id="vendor-products-heading" className="text-xl font-semibold">Available listings</h2>
+        {vendorProducts.length ? (
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {vendorProducts.map((item) => (
+              <ProductCard
+                key={item.id}
+                product={item}
+                categoryName={categoryNames.get(item.categoryId)}
+                vendorName={vendor.name}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="rounded-xl border border-dashed p-8 text-center text-muted-foreground">
+            This vendor has no published items yet.
+          </p>
+        )}
+      </section>
+    </main>
+  );
+}

@@ -278,7 +278,7 @@ async function main() {
       images.push({
         id: `${id}_img${p}`,
         productId: id,
-        url: "/product-placeholder.svg",
+        url: `https://picsum.photos/seed/campusmart-${i}-${p}/800/600`,
         position: p,
       });
     }

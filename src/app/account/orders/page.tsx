@@ -6,6 +6,7 @@ import { formatDate } from "@/components/account/format-date";
 import { formatPriceCents } from "@/components/account/format-money";
 import { OrderStatusBadge } from "@/components/account/order-status-badge";
 import { CancelReservationButton } from "@/components/buyer/cancel-reservation-button";
+import { ProductImage } from "@/components/shop/product-image";
 import { requireRole } from "@/lib/auth/session";
 import {
   getBuyerOrders,
@@ -80,7 +81,7 @@ export default async function OrdersPage({
 
       {orders.length ? (
         <>
-          <div className="overflow-x-auto rounded-xl border bg-background">
+          <div className="overflow-x-auto rounded-[14px] bg-card">
             <table className="w-full min-w-[42rem] text-left text-sm">
               <caption className="sr-only">Your orders and their status, date, item count, and total</caption>
               <thead className="border-b bg-muted/50 text-muted-foreground">
@@ -99,12 +100,12 @@ export default async function OrdersPage({
                     <th scope="row" className="px-4 py-4 font-medium">
                       <Link
                         href={`/account/orders/${encodeURIComponent(order.id)}`}
-                        className="text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                        className="text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                       >
                         {order.id}
                       </Link>
                     </th>
-                    <td className="px-4 py-4"><OrderStatusBadge status={order.status} /></td>
+                    <td className="px-4 py-4"><div className="flex items-center gap-3"><div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-[#f7f7fb]">{order.items[0] && <ProductImage imageUrl={order.items[0].product.images[0]?.url} categoryPath={order.items[0].product.category.path} alt={order.items[0].product.title} sizes="56px" />}</div><OrderStatusBadge status={order.status} /></div></td>
                     <td className="px-4 py-4">
                       <time dateTime={order.createdAt.toISOString()}>{formatDate(order.createdAt)}</time>
                     </td>
@@ -134,10 +135,10 @@ export default async function OrdersPage({
           )}
         </>
       ) : (
-        <div className="rounded-xl border border-dashed bg-background p-6">
+        <div className="rounded-[14px] bg-card p-5">
           <p className="font-medium">No orders match this filter.</p>
           <p className="mt-1 text-sm text-muted-foreground">Try another status or explore available products.</p>
-          <Link href="/products" className="mt-4 inline-block font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+          <Link href="/products" className="mt-4 inline-block font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
             Browse products
           </Link>
         </div>

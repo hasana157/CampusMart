@@ -16,15 +16,34 @@ const nextConfig: NextConfig = {
         hostname: "uploads.example.com",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "picsum.photos",
+        pathname: "/seed/**",
+      },
     ],
   },
   async redirects() {
-    // TODO: Add redirect rules when routing ownership is assigned.
-    return [];
+    return [
+      {
+        source: "/shop/:id",
+        destination: "/products/:id",
+        permanent: true,
+      },
+      {
+        source: "/old-help/:path*",
+        destination: "/help/:path*",
+        permanent: false,
+      },
+    ];
   },
   async rewrites() {
-    // TODO: Add rewrite rules when routing ownership is assigned.
-    return [];
+    return [
+      {
+        source: "/s/:slug",
+        destination: "/vendors/:slug",
+      },
+    ];
   },
 };
 

@@ -7,6 +7,7 @@ import { formatPriceCents } from "@/components/account/format-money";
 import { OrderStatusBadge } from "@/components/account/order-status-badge";
 import { CancelReservationButton } from "@/components/buyer/cancel-reservation-button";
 import { ReviewForm } from "@/components/buyer/review-form";
+import { ProductImage } from "@/components/shop/product-image";
 import { requireRole } from "@/lib/auth/session";
 import { getBuyerOrderById } from "@/lib/queries/buyer";
 
@@ -33,7 +34,7 @@ export default async function BuyerOrderPage({
 
   return (
     <section className="space-y-6">
-      <Link href="/account/orders" className="text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+      <Link href="/account/orders" className="text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
         Back to my orders
       </Link>
       <header className="flex flex-wrap items-start justify-between gap-4">
@@ -44,7 +45,7 @@ export default async function BuyerOrderPage({
         <OrderStatusBadge status={order.status} />
       </header>
 
-      <dl className="grid gap-4 rounded-xl border bg-background p-4 sm:grid-cols-2">
+      <dl className="grid gap-4 rounded-[14px] bg-card p-5 sm:grid-cols-2">
         <div>
           <dt className="text-sm text-muted-foreground">Order date</dt>
           <dd className="mt-1 font-medium">
@@ -59,38 +60,21 @@ export default async function BuyerOrderPage({
 
       {order.status === "RESERVED" && <CancelReservationButton orderId={order.id} />}
 
-      <div className="overflow-x-auto rounded-xl border bg-background">
-        <table className="w-full min-w-[44rem] text-left text-sm">
-          <caption className="sr-only">Items in order {order.id}</caption>
-          <thead className="border-b bg-muted/50 text-muted-foreground">
-            <tr>
-              <th scope="col" className="px-4 py-3 font-medium">Product</th>
-              <th scope="col" className="px-4 py-3 font-medium">Vendor</th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">Quantity</th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">Unit price</th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">Line total</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {order.items.map((item) => (
-              <tr key={item.id}>
-                <th scope="row" className="px-4 py-4 font-medium">{item.product.title}</th>
-                <td className="px-4 py-4">{item.product.vendor.name}</td>
-                <td className="px-4 py-4 text-right">{item.quantity}</td>
-                <td className="px-4 py-4 text-right">{formatPriceCents(item.unitPriceCents)}</td>
-                <td className="px-4 py-4 text-right font-medium">
-                  {formatPriceCents(item.unitPriceCents * item.quantity)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-          <tfoot className="border-t bg-muted/30">
-            <tr>
-              <th scope="row" colSpan={4} className="px-4 py-4 text-right font-semibold">Order total</th>
-              <td className="px-4 py-4 text-right font-semibold">{formatPriceCents(order.totalCents)}</td>
-            </tr>
-          </tfoot>
-        </table>
+      <div className="rounded-[10px] border border-border bg-white p-4 sm:p-5">
+        <ul aria-label={`Items in order ${order.id}`} className="divide-y divide-border">
+          {order.items.map((item) => (
+            <li key={item.id} className="flex min-w-0 gap-3 py-4 first:pt-0 last:pb-0 sm:gap-4">
+              <Link href={`/products/${item.product.id}`} aria-label={`View ${item.product.title.replace(/\s*#\d+\s*$/, "")}`} className="relative size-20 shrink-0 overflow-hidden rounded-lg bg-[#f7f7fb] sm:size-24"><ProductImage imageUrl={item.product.images[0]?.url} categoryPath={item.product.category.path} alt={item.product.title} sizes="96px" /></Link>
+              <div className="min-w-0 flex-1">
+                <Link href={`/products/${item.product.id}`} className="break-words font-medium underline-offset-4 hover:underline">{item.product.title.replace(/\s*#\d+\s*$/, "")}</Link>
+                <p className="mt-1 text-sm text-muted-foreground">{item.product.vendor.name}</p>
+                <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm"><div><dt className="inline text-muted-foreground">Quantity: </dt><dd className="inline">{item.quantity}</dd></div><div><dt className="inline text-muted-foreground">Price: </dt><dd className="inline">{formatPriceCents(item.unitPriceCents)}</dd></div></dl>
+              </div>
+              <p className="shrink-0 self-end text-sm font-semibold sm:self-center">{formatPriceCents(item.unitPriceCents * item.quantity)}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-5 flex items-center justify-between border-t border-border pt-4 font-semibold"><span>Order total</span><span>{formatPriceCents(order.totalCents)}</span></div>
       </div>
 
       {order.status === "COMPLETED" && (
@@ -100,8 +84,8 @@ export default async function BuyerOrderPage({
             {distinctItems.map((item) => {
               const review = item.product.reviews[0];
               return (
-                <li key={item.id} className="space-y-3 rounded-xl border bg-background p-4">
-                  <h3 className="font-medium">{item.product.title}</h3>
+                <li key={item.id} className="space-y-3 rounded-[14px] bg-card p-5">
+                  <h3 className="font-medium">{item.product.title.replace(/\s*#\d+\s*$/, "")}</h3>
                   {review ? (
                     <div className="space-y-1">
                       <p className="text-sm font-medium">Your rating: {review.rating} out of 5</p>

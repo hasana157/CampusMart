@@ -61,6 +61,7 @@ export async function getBuyerOrders(
       createdAt: true,
       totalCents: true,
       _count: { select: { items: true } },
+      items: { take: 1, select: { product: { select: { title: true, category: { select: { path: true } }, images: { take: 1, orderBy: { position: "asc" }, select: { url: true } } } } } },
     },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: limit + 1,
@@ -94,6 +95,8 @@ export async function getBuyerOrderById(userId: string, orderId: string) {
             select: {
               id: true,
               title: true,
+              category: { select: { path: true } },
+              images: { take: 1, orderBy: { position: "asc" }, select: { url: true } },
               vendor: { select: { name: true } },
               reviews: {
                 where: { userId },
@@ -117,6 +120,8 @@ export async function getBuyerWishlist(userId: string) {
           title: true,
           priceCents: true,
           stock: true,
+          category: { select: { path: true } },
+          images: { take: 1, orderBy: { position: "asc" }, select: { url: true } },
         },
       },
     },
