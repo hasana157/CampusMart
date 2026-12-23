@@ -13,3 +13,12 @@ export function productJsonLd(product: { id: string; title: string; description:
     image: product.images.map((image) => image.url), url: `${siteUrl}/products/${product.id}`,
     offers: { "@type": "Offer", priceCurrency: "PKR", price: (product.priceCents / 100).toFixed(2), availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" } };
 }
+
+export function getSiteUrl(): string {
+  const configuredUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$/, "");
+  return configuredUrl || "https://campusmart.example";
+}
+
+export function serializeJsonLd(data: Record<string, unknown>): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
